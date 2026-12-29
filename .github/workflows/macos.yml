@@ -1,0 +1,112 @@
+name: macOS
+
+on:
+  push:
+    branches: [macos-local, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BLOOD_VERSION: 0.0.26
+
+jobs:
+  macos:
+    name: macOS arm64 (check, test, native build, conversion smoke)
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Toolchain versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -a
+          sw_vers
+          xcode-select -p
+          clang --version | head -1
+
+      - name: Cache Blood toolchain
+        id: blood-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.blood
+          key: blood-${{ runner.os }}-${{ runner.arch }}-${{ env.BLOOD_VERSION }}
+
+      - name: Install Blood ${{ env.BLOOD_VERSION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v blood >/dev/null 2>&1; then
+            blood --version
+            exit 0
+          fi
+          curl -fsSL -o install.sh "https://raw.githubusercontent.com/anomalyco/blood/v$BLOOD_VERSION/tools/install/install.sh" \
+            || curl -fsSL -o install.sh "https://raw.githubusercontent.com/anomalyco/blood/v$BLOOD_VERSION/tools/install/install.sh"
+          bash install.sh --version "$BLOOD_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Build, test and stage the macOS bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$HOME/.blood/bin:$PATH"
+          blood --version
+          bash scripts/build-macos.sh
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Validate the written samples with third-party parsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --disable-pip-version-check python-docx openpyxl python-pptx pypdf
+          python scripts/validate_samples.py dist-macos/samples
+
+      - name: Package Blood Office.app bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="dist-macos/Blood Office.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp dist-macos/blood-office-arm64 "$APP/Contents/MacOS/blood-office"
+          chmod +x "$APP/Contents/MacOS/blood-office"
+          if [ -f assets/icon/blood-office.png ]; then cp assets/icon/blood-office.png "$APP/Contents/Resources/icon.png"; fi
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>Blood Office</string>
+          <key>CFBundleDisplayName</key><string>Blood Office</string>
+          <key>CFBundleIdentifier</key><string>cc.sorry.blood-office</string>
+          <key>CFBundleVersion</key><string>0.14.0</string>
+          <key>CFBundleShortVersionString</key><string>0.14.0</string>
+          <key>CFBundleExecutable</key><string>blood-office</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>LSMinimumSystemVersion</key><string>15.0</string>
+          <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          PLIST
+          codesign --force --deep --sign - "$APP" || true
+          ditto -c -k --keepParent "$APP" dist-macos/Blood-Office-macos-arm64.zip
+          ls -lh dist-macos/
+
+      - name: Upload the macOS bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: blood-office-macos-arm64
+          path: dist-macos
+          if-no-files-found: error
+          retention-days: 14
