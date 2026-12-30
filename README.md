@@ -21,6 +21,8 @@
 
 </div>
 
+> **macos-local 分支（本 fork）**：简体中文汉化主界面（文档/表格/演示、功能区、检查器、状态栏等，逻辑键保留英文）+ Mac 标题栏修复（顶部栏左边距 78px 避开红黄绿按钮，移除右上角自绘放大/关闭按钮）+ macOS arm64 构建（GitHub Actions `macos.yml`，产物为 Actions artifact）。上游：saboorsarem/Blood-Office，MIT 协议。
+
 Blood Office runs three full document studios inside one GPU-accelerated window on Blood's own `ui` / `ui.app` / `ui.desktop` packages (Win32 + Direct3D 12 + DirectWrite on Windows). Document models, the spreadsheet formula engine, OpenXML codecs, CSV/Markdown support, and the PDF 1.4 writer are pure Blood source files — no Electron, no browser engine, no C# or Python runtime in the app.
 
 
