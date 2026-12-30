@@ -4,74 +4,75 @@ fn draw_calc_ribbon(mut v: ui.View<Msg>, s: State) {
     let tabstrip = v.style(st_box(theme_ribbon(s.dark_mode), 0.0, 0.0, 0.0))
     v.row("c-tabs", ui.Box { w: .Fill, h: .Fixed(30.0), gap: 4.0, align: .Center, style: tabstrip }) { mut v =>
         let tabs: [str; 7] = ["Home", "Insert", "Page Layout", "Formulas", "Data", "Review", "View"]
+        let labels: [str; 7] = ["开始", "插入", "页面布局", "公式", "数据", "审阅", "视图"]
         for i in 0..7u64 {
-            tool_btn(mut v, s.dark_mode, "ct-${i}", tabs[i].clone(), s.calc_tab == tabs[i], .CalcTab(tabs[i].clone()))
+            tool_btn(mut v, s.dark_mode, "ct-${i}", labels[i].clone(), s.calc_tab == tabs[i], .CalcTab(tabs[i].clone()))
         }
     }
     let rb = v.style(st_box(theme_ribbon(s.dark_mode), 10.0, 6.0, 0.0))
     let cell = if s.calc.active < s.calc.sheets.len() { get_cell(s.calc.sheets[s.calc.active], s.c_row, s.c_col) } else { Cell {} }
     v.row("c-ribbon", ui.Box { w: .Fill, h: .Fixed(48.0), gap: 6.0, align: .Center, style: rb }) { mut v =>
         if s.calc_tab == "Insert" {
-            tool_btn(mut v, s.dark_mode, "c-chbar", "+ Bar Chart", false, .CalcAddChart("bar"))
-            tool_btn(mut v, s.dark_mode, "c-chline", "+ Line Chart", false, .CalcAddChart("line"))
-            tool_btn(mut v, s.dark_mode, "c-chpie", "+ Pie Chart", false, .CalcAddChart("pie"))
+            tool_btn(mut v, s.dark_mode, "c-chbar", "+ 柱状图", false, .CalcAddChart("bar"))
+            tool_btn(mut v, s.dark_mode, "c-chline", "+ 折线图", false, .CalcAddChart("line"))
+            tool_btn(mut v, s.dark_mode, "c-chpie", "+ 饼图", false, .CalcAddChart("pie"))
             vsep(mut v, s.dark_mode, "cvs9")
-            tool_btn(mut v, s.dark_mode, "c-rule2", "⚑ Conditional Format", false, .OpenModal("rule"))
+            tool_btn(mut v, s.dark_mode, "c-rule2", "⚑ 条件格式", false, .OpenModal("rule"))
         } else if s.calc_tab == "Formulas" {
-            prim_btn(mut v, "c-sum2", "Σ AutoSum", .CalcAutoSum)
-            lbl(mut v, "Formulas start with = in the bar above, e.g. =SUM(A1:A5) or =IF(A1>0,1,0).", theme_muted(s.dark_mode), 11.0)
+            prim_btn(mut v, "c-sum2", "Σ 自动求和", .CalcAutoSum)
+            lbl(mut v, "公式在上方栏中以 = 开头，如 =SUM(A1:A5) 或 =IF(A1>0,1,0)。", theme_muted(s.dark_mode), 11.0)
         } else if s.calc_tab == "Data" {
-            sec_btn(mut v, s.dark_mode, "c-srt2", "Sort A→Z", .CalcSort(true))
-            sec_btn(mut v, s.dark_mode, "c-srtd2", "Sort Z→A", .CalcSort(false))
-            sec_btn(mut v, s.dark_mode, "c-insr2", "+ Row", .CalcInsertRow)
-            sec_btn(mut v, s.dark_mode, "c-delr2", "- Row", .CalcDeleteRow)
+            sec_btn(mut v, s.dark_mode, "c-srt2", "升序排序", .CalcSort(true))
+            sec_btn(mut v, s.dark_mode, "c-srtd2", "降序排序", .CalcSort(false))
+            sec_btn(mut v, s.dark_mode, "c-insr2", "+ 行", .CalcInsertRow)
+            sec_btn(mut v, s.dark_mode, "c-delr2", "- 行", .CalcDeleteRow)
             vsep(mut v, s.dark_mode, "cvs-d1")
-            sec_btn(mut v, s.dark_mode, "c-dedup", "Remove Duplicates", .CalcRemoveDuplicates)
-            sec_btn(mut v, s.dark_mode, "c-t2c", "Text to Columns", .CalcTextToColumns)
+            sec_btn(mut v, s.dark_mode, "c-dedup", "删除重复项", .CalcRemoveDuplicates)
+            sec_btn(mut v, s.dark_mode, "c-t2c", "分列", .CalcTextToColumns)
             vsep(mut v, s.dark_mode, "cvs-d2")
-            tool_btn(mut v, s.dark_mode, "c-piv-s", "Σ Sum", s.c_pivot_agg == "sum", .CalcPivotAgg("sum"))
-            tool_btn(mut v, s.dark_mode, "c-piv-c", "Count", s.c_pivot_agg == "count", .CalcPivotAgg("count"))
-            tool_btn(mut v, s.dark_mode, "c-piv-a", "Avg", s.c_pivot_agg == "avg", .CalcPivotAgg("avg"))
-            prim_btn(mut v, "c-pivot", "+ Pivot Summary", .CalcAddPivot)
+            tool_btn(mut v, s.dark_mode, "c-piv-s", "Σ 求和", s.c_pivot_agg == "sum", .CalcPivotAgg("sum"))
+            tool_btn(mut v, s.dark_mode, "c-piv-c", "计数", s.c_pivot_agg == "count", .CalcPivotAgg("count"))
+            tool_btn(mut v, s.dark_mode, "c-piv-a", "平均", s.c_pivot_agg == "avg", .CalcPivotAgg("avg"))
+            prim_btn(mut v, "c-pivot", "+ 数据透视汇总", .CalcAddPivot)
             vsep(mut v, s.dark_mode, "cvs-d3")
-            sec_btn(mut v, s.dark_mode, "c-subtot", "Subtotals", .CalcSubtotals)
-            sec_btn(mut v, s.dark_mode, "c-grp", "Group Row", .CalcGroupRows(true))
-            sec_btn(mut v, s.dark_mode, "c-ungrp", "Ungroup", .CalcGroupRows(false))
-            sec_btn(mut v, s.dark_mode, "c-ffill", "Flash Fill", .CalcFlashFill)
-            sec_btn(mut v, s.dark_mode, "c-consol", "Consolidate", .CalcConsolidate)
-            sec_btn(mut v, s.dark_mode, "c-whatif", "What-If…", .OpenModal("whatif"))
-            sec_btn(mut v, s.dark_mode, "c-validate", "Validate Numbers", .CalcValidateNumbers)
-            sec_btn(mut v, s.dark_mode, "c-novalid", "Clear Validation", .CalcClearValidation)
-            lbl(mut v, "Subtotals group by the selected column and sum the next; Flash Fill learns from the column to the left; Consolidate merges the other sheets into this one.", theme_muted(s.dark_mode), 11.0)
+            sec_btn(mut v, s.dark_mode, "c-subtot", "分类汇总", .CalcSubtotals)
+            sec_btn(mut v, s.dark_mode, "c-grp", "组合行", .CalcGroupRows(true))
+            sec_btn(mut v, s.dark_mode, "c-ungrp", "取消组合", .CalcGroupRows(false))
+            sec_btn(mut v, s.dark_mode, "c-ffill", "快速填充", .CalcFlashFill)
+            sec_btn(mut v, s.dark_mode, "c-consol", "合并计算", .CalcConsolidate)
+            sec_btn(mut v, s.dark_mode, "c-whatif", "假设分析…", .OpenModal("whatif"))
+            sec_btn(mut v, s.dark_mode, "c-validate", "数字验证", .CalcValidateNumbers)
+            sec_btn(mut v, s.dark_mode, "c-novalid", "清除验证", .CalcClearValidation)
+            lbl(mut v, "分类汇总按所选列分组并对下一列求和；快速填充从左侧列学习；合并计算将其他工作表合并到本表。", theme_muted(s.dark_mode), 11.0)
         } else if s.calc_tab == "Page Layout" {
-            prim_btn(mut v, "c-export2", "Export CSV", .ExportPrimary)
-            lbl(mut v, "Margins, orientation and print scaling apply when the sheet prints or exports.", theme_muted(s.dark_mode), 11.0)
+            prim_btn(mut v, "c-export2", "导出 CSV", .ExportPrimary)
+            lbl(mut v, "页边距、方向和打印缩放将在打印或导出时生效。", theme_muted(s.dark_mode), 11.0)
         } else if s.calc_tab == "View" {
-            tool_btn(mut v, s.dark_mode, "cv-grid", "Gridlines", s.c_show_grid, .CalcToggleGrid)
-            tool_btn(mut v, s.dark_mode, "cv-fbar", "Formula Bar", s.c_show_fbar, .CalcToggleFormulaBar)
-            tool_btn(mut v, s.dark_mode, "cv-hdr", "Headings", s.c_show_headings, .CalcToggleHeadings)
+            tool_btn(mut v, s.dark_mode, "cv-grid", "网格线", s.c_show_grid, .CalcToggleGrid)
+            tool_btn(mut v, s.dark_mode, "cv-fbar", "公式栏", s.c_show_fbar, .CalcToggleFormulaBar)
+            tool_btn(mut v, s.dark_mode, "cv-hdr", "标题", s.c_show_headings, .CalcToggleHeadings)
             vsep(mut v, s.dark_mode, "cvvs1")
-            sec_btn(mut v, s.dark_mode, "cv-freeze", "Freeze Panes", .CalcFreezeHere)
-            sec_btn(mut v, s.dark_mode, "cv-unfreeze", "Unfreeze", .CalcUnfreeze)
+            sec_btn(mut v, s.dark_mode, "cv-freeze", "冻结窗格", .CalcFreezeHere)
+            sec_btn(mut v, s.dark_mode, "cv-unfreeze", "取消冻结", .CalcUnfreeze)
             vsep(mut v, s.dark_mode, "cvvs2")
             sec_btn(mut v, s.dark_mode, "cv-100", "100%", .ZoomReset)
-            sec_btn(mut v, s.dark_mode, "cv-fitw", "Fit W", .ZoomFitWidth(v.vp().w.to_u64()))
-            sec_btn(mut v, s.dark_mode, "cv-fitp", "Fit Page", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
-            lbl(mut v, if s.c_freeze_row > 0 { "Frozen above row ${s.c_freeze_row + 1}" } else { "No frozen rows" }, theme_muted(s.dark_mode), 11.0)
+            sec_btn(mut v, s.dark_mode, "cv-fitw", "适宽", .ZoomFitWidth(v.vp().w.to_u64()))
+            sec_btn(mut v, s.dark_mode, "cv-fitp", "适页", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
+            lbl(mut v, if s.c_freeze_row > 0 { "已冻结第 ${s.c_freeze_row + 1} 行上方" } else { "未冻结行" }, theme_muted(s.dark_mode), 11.0)
         } else if s.calc_tab == "Review" {
-            lbl(mut v, "Use the sheet tabs at the bottom-left to switch sheets; rename or delete them on Home.", theme_muted(s.dark_mode), 11.0)
+            lbl(mut v, "使用左下角工作表标签切换工作表；在「开始」中重命名或删除。", theme_muted(s.dark_mode), 11.0)
         } else {
         tool_btn(mut v, s.dark_mode, "cb", "B", cell.bold, .CalcToggleBold)
         vsep(mut v, s.dark_mode, "cvs0")
-        tool_btn(mut v, s.dark_mode, "fmt-g", "General", cell.fmt == "general", .CalcFmt("general"))
+        tool_btn(mut v, s.dark_mode, "fmt-g", "常规", cell.fmt == "general", .CalcFmt("general"))
         tool_btn(mut v, s.dark_mode, "fmt-c", "$", cell.fmt == "currency", .CalcFmt("currency"))
         tool_btn(mut v, s.dark_mode, "fmt-p", "%", cell.fmt == "percent", .CalcFmt("percent"))
         tool_btn(mut v, s.dark_mode, "fmt-d", "0.00", cell.fmt == "decimal", .CalcFmt("decimal"))
-        tool_btn(mut v, s.dark_mode, "fmt-i", "Int", cell.fmt == "int", .CalcFmt("int"))
+        tool_btn(mut v, s.dark_mode, "fmt-i", "整数", cell.fmt == "int", .CalcFmt("int"))
         vsep(mut v, s.dark_mode, "cvs1")
-        tool_btn(mut v, s.dark_mode, "cal-l", "Left", cell.align == "left", .CalcAlign("left"))
-        tool_btn(mut v, s.dark_mode, "cal-c", "Center", cell.align == "center", .CalcAlign("center"))
-        tool_btn(mut v, s.dark_mode, "cal-r", "Right", cell.align == "right", .CalcAlign("right"))
+        tool_btn(mut v, s.dark_mode, "cal-l", "左对齐", cell.align == "left", .CalcAlign("left"))
+        tool_btn(mut v, s.dark_mode, "cal-c", "居中", cell.align == "center", .CalcAlign("center"))
+        tool_btn(mut v, s.dark_mode, "cal-r", "右对齐", cell.align == "right", .CalcAlign("right"))
         vsep(mut v, s.dark_mode, "cvs2")
         let fills: [str; 5] = ["FFF4CC", "F3E6E8", "E6F4EA", "E7F0FA", "EFE9FB"]
         for fi in 0..5u64 {
@@ -98,14 +99,14 @@ fn draw_calc_ribbon(mut v: ui.View<Msg>, s: State) {
         })
         v.button_styled("c-nofill", "□", nofill, .CalcClearFill)
         vsep(mut v, s.dark_mode, "cvs3")
-        prim_btn(mut v, "c-sum", "Σ AutoSum", .CalcAutoSum)
-        tool_btn(mut v, s.dark_mode, "c-rule", "⚑ Rule", false, .OpenModal("rule"))
-        sec_btn(mut v, s.dark_mode, "c-insr", "+ Row", .CalcInsertRow)
-        sec_btn(mut v, s.dark_mode, "c-delr", "- Row", .CalcDeleteRow)
+        prim_btn(mut v, "c-sum", "Σ 自动求和", .CalcAutoSum)
+        tool_btn(mut v, s.dark_mode, "c-rule", "⚑ 规则", false, .OpenModal("rule"))
+        sec_btn(mut v, s.dark_mode, "c-insr", "+ 行", .CalcInsertRow)
+        sec_btn(mut v, s.dark_mode, "c-delr", "- 行", .CalcDeleteRow)
         sec_btn(mut v, s.dark_mode, "c-srt", "A→Z", .CalcSort(true))
         sec_btn(mut v, s.dark_mode, "c-srtd", "Z→A", .CalcSort(false))
-        sec_btn(mut v, s.dark_mode, "c-ren", "Rename", .OpenModal("rename_sheet"))
-        sec_btn(mut v, s.dark_mode, "c-delsh", "Del", .CalcRemoveSheet)
+        sec_btn(mut v, s.dark_mode, "c-ren", "重命名", .OpenModal("rename_sheet"))
+        sec_btn(mut v, s.dark_mode, "c-delsh", "删除", .CalcRemoveSheet)
         }
     }
 }
@@ -120,10 +121,10 @@ fn draw_calc_formula_bar(mut v: ui.View<Msg>, s: State) {
         let fst = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
         let fsid = v.style(fst)
         let fspec = ui.FieldSpec { style: fsid, font: .Some(fst.font) }
-        v.field("c-bar-input", "Formula or value", s.bar_text, fspec, { move t => .BarInput(t) })
+        v.field("c-bar-input", "公式或数值", s.bar_text, fspec, { move t => .BarInput(t) })
         sec_btn(mut v, s.dark_mode, "c-bar-cancel", "✕", .CalcSelect(s.c_row, s.c_col))
         prim_btn(mut v, "c-bar-apply", "✓", .CommitBar)
-        lbl(mut v, "Arrows navigate  •  Click a cell or its row number  •  Formulas start with =", theme_muted(s.dark_mode), 11.0)
+        lbl(mut v, "方向键移动  •  点击单元格或行号  •  公式以 = 开头", theme_muted(s.dark_mode), 11.0)
     }
 }
 
@@ -215,7 +216,7 @@ fn draw_calc_charts(mut v: ui.View<Msg>, s: State, ch: Chart) {
         lbl(mut v, shown_title, theme_text(s.dark_mode), 13.0)
         lbl(mut v, ch.range, theme_muted(s.dark_mode), 11.0)
         if points.len() == 0 {
-            lbl(mut v, "No numeric cells in range", theme_muted(s.dark_mode), 12.0)
+            lbl(mut v, "范围内没有数字单元格", theme_muted(s.dark_mode), 12.0)
         } else {
             let cw = 236.0f32
             let chh = 190.0f32
@@ -292,7 +293,7 @@ fn draw_calc_charts(mut v: ui.View<Msg>, s: State, ch: Chart) {
                 mut_total += av
                 if av > mut_max { mut_max = av }
             }
-            lbl(mut v, "${points.len()} point(s)  •  max ${format_decimal(mut_max, 2, true)}  •  sum ${format_decimal(mut_total, 2, true)}", theme_muted(s.dark_mode), 11.0)
+            lbl(mut v, "${points.len()} 个数据点  •  最大 ${format_decimal(mut_max, 2, true)}  •  总和 ${format_decimal(mut_total, 2, true)}", theme_muted(s.dark_mode), 11.0)
         }
     }
 }
@@ -305,12 +306,12 @@ fn draw_calc_sheet_tabs(mut v: ui.View<Msg>, s: State) {
         }
         prim_btn(mut v, "c-add-sheet", "+", .CalcAddSheet)
         vsep(mut v, s.dark_mode, "cvs-nav")
-        sec_btn(mut v, s.dark_mode, "c-rup", "Rows ↑", .CalcGridShift(CALC_AXIS_ROW, false))
-        sec_btn(mut v, s.dark_mode, "c-rdn", "Rows ↓", .CalcGridShift(CALC_AXIS_ROW, true))
-        sec_btn(mut v, s.dark_mode, "c-clt", "Cols ◀", .CalcGridShift(CALC_AXIS_COL, false))
-        sec_btn(mut v, s.dark_mode, "c-crt", "Cols ▶", .CalcGridShift(CALC_AXIS_COL, true))
+        sec_btn(mut v, s.dark_mode, "c-rup", "行 ↑", .CalcGridShift(CALC_AXIS_ROW, false))
+        sec_btn(mut v, s.dark_mode, "c-rdn", "行 ↓", .CalcGridShift(CALC_AXIS_ROW, true))
+        sec_btn(mut v, s.dark_mode, "c-clt", "列 ◀", .CalcGridShift(CALC_AXIS_COL, false))
+        sec_btn(mut v, s.dark_mode, "c-crt", "列 ▶", .CalcGridShift(CALC_AXIS_COL, true))
         v.space()
-        lbl(mut v, "${s.calc.sheets.len()} sheet(s)  •  ${s.calc.sheets[s.calc.active].name}  •  ${cell_ref(s.c_row, s.c_col)}", theme_muted(s.dark_mode), 11.0)
+        lbl(mut v, "${s.calc.sheets.len()} 个工作表  •  ${s.calc.sheets[s.calc.active].name}  •  ${cell_ref(s.c_row, s.c_col)}", theme_muted(s.dark_mode), 11.0)
     }
 }
 

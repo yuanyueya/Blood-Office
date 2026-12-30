@@ -20,20 +20,20 @@ fn draw_status_bar(mut v: ui.View<Msg>, s: State) {
             vsep(mut v, s.dark_mode, "sb-sep-w")
             let total_pages = if s.writer.paragraphs.len() == 0 { 1 } else { (s.writer.paragraphs.len() + 27) / 28 }
             let cur_page = s.w_sel / 28 + 1
-            let tc_lbl = if s.track_changes { "On" } else { "Off" }
-            lbl(mut v, "Page ${cur_page} of ${total_pages}  •  ${word_count(s.writer)} words  •  ${char_count(s.writer)} chars  •  Track changes: ${tc_lbl}", theme_muted(s.dark_mode), 11.0)
+            let tc_lbl = if s.track_changes { "开" } else { "关" }
+            lbl(mut v, "第 ${cur_page} 页，共 ${total_pages} 页  •  ${word_count(s.writer)} 词  •  ${char_count(s.writer)} 字符  •  修订跟踪：${tc_lbl}", theme_muted(s.dark_mode), 11.0)
         }
         if s.active == TAB_CALC {
             vsep(mut v, s.dark_mode, "sb-sep-c")
             let (c_sum, c_avg, c_cnt) = sheet_numeric_stats(s.calc, s.calc.active)
-            lbl(mut v, "Ready  •  Sum ${format_decimal(c_sum, 2, true)}  •  Avg ${format_decimal(c_avg, 2, true)}  •  Count ${c_cnt}  •  ${s.calc.sheets[s.calc.active].name}", theme_muted(s.dark_mode), 11.0)
+            lbl(mut v, "就绪  •  求和 ${format_decimal(c_sum, 2, true)}  •  平均 ${format_decimal(c_avg, 2, true)}  •  计数 ${c_cnt}  •  ${s.calc.sheets[s.calc.active].name}", theme_muted(s.dark_mode), 11.0)
         }
         vsep(mut v, s.dark_mode, "sb-sep-z")
         sec_btn(mut v, s.dark_mode, "sb-zout", "−", .ZoomOut)
         lbl(mut v, "${s.zoom}%", theme_muted(s.dark_mode), 11.0)
         sec_btn(mut v, s.dark_mode, "sb-zin", "+", .ZoomIn)
-        sec_btn(mut v, s.dark_mode, "sb-zfitw", "Fit W", .ZoomFitWidth(v.vp().w.to_u64()))
-        sec_btn(mut v, s.dark_mode, "sb-zfitp", "Fit P", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
+        sec_btn(mut v, s.dark_mode, "sb-zfitw", "适宽", .ZoomFitWidth(v.vp().w.to_u64()))
+        sec_btn(mut v, s.dark_mode, "sb-zfitp", "适页", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
         vsep(mut v, s.dark_mode, "sb-sep")
         lbl(mut v, "v${app_version()}", theme_muted(s.dark_mode), 11.0)
     }
@@ -44,14 +44,14 @@ fn draw_top_chrome(mut v: ui.View<Msg>, s: State) {
         bg: .Some(ucol(theme_chrome(s.dark_mode)))
         border_w: 1.0
         border: .Some(ucol(theme_border(s.dark_mode)))
-        pad: ui.Insets.xy(10.0, 5.0)
+        pad: ui.Insets { top: 5.0, right: 10.0, bottom: 5.0, left: 78.0 }
     })
     v.row("top-chrome", ui.Box { w: .Fill, h: .Fixed(40.0), gap: 6.0, align: .Center, style: bar }) { mut v =>
         let mark = v.style(ui.Style { bg: .Some(ucol(theme_accent())), radius: 6.0 })
         v.rect("app-mark", ui.Box { w: .Fixed(18.0), h: .Fixed(18.0), style: mark })
-        tool_btn(mut v, s.dark_mode, "tab-writer", "Writer", s.active == TAB_WRITER, .SwitchApp(TAB_WRITER))
-        tool_btn(mut v, s.dark_mode, "tab-calc", "Calc", s.active == TAB_CALC, .SwitchApp(TAB_CALC))
-        tool_btn(mut v, s.dark_mode, "tab-slides", "Slides", s.active == TAB_SLIDES, .SwitchApp(TAB_SLIDES))
+        tool_btn(mut v, s.dark_mode, "tab-writer", "文档", s.active == TAB_WRITER, .SwitchApp(TAB_WRITER))
+        tool_btn(mut v, s.dark_mode, "tab-calc", "表格", s.active == TAB_CALC, .SwitchApp(TAB_CALC))
+        tool_btn(mut v, s.dark_mode, "tab-slides", "演示", s.active == TAB_SLIDES, .SwitchApp(TAB_SLIDES))
         vsep(mut v, s.dark_mode, "top-sep1")
         if s.active == TAB_WRITER {
             draw_doc_tabs_inline(mut v, s)
@@ -61,11 +61,8 @@ fn draw_top_chrome(mut v: ui.View<Msg>, s: State) {
         v.rect("top-spacer", ui.Box { w: .Fill, h: .Fixed(1.0) })
         sec_btn(mut v, s.dark_mode, "tb-undo", "↶", .Undo)
         sec_btn(mut v, s.dark_mode, "tb-redo", "↷", .Redo)
-        sec_btn(mut v, s.dark_mode, "tb-theme", if s.dark_mode { "Light" } else { "Dark" }, .ToggleDarkMode)
+        sec_btn(mut v, s.dark_mode, "tb-theme", if s.dark_mode { "浅色" } else { "深色" }, .ToggleDarkMode)
         tool_btn(mut v, s.dark_mode, "tb-help", symbol("ⓘ", "ℹ"), s.help_open, .ToggleHelpMenu)
-        vsep(mut v, s.dark_mode, "top-sep3")
-        sec_btn(mut v, s.dark_mode, "win-max", symbol("⛶", "□"), .WinMaximize)
-        sec_btn(mut v, s.dark_mode, "win-close", "✕", .WinClose)
     }
 }
 
@@ -94,13 +91,13 @@ fn draw_help_dropdown(mut v: ui.View<Msg>, s: State) {
             font: ui.Font.sized(12.5, ui.FACE_REGULAR)
         })
         v.col("help-menu", ui.Box { w: .Fixed(230.0), h: .Hug, gap: 2.0, style: menu }) { mut v =>
-            v.button_styled("hm-docs", "${symbol("📖", "≡")}  Product docs", item_st, .OpenUrl("https://saboorsarem.github.io/Blood-Office/"))
-            v.button_styled("hm-issue", "${symbol("💬", "✉")}  Report an issue", item_st, .OpenUrl("https://github.com"))
-            v.button_styled("hm-feat", "${symbol("💡", "✎")}  Request a feature", item_st, .OpenUrl("https://github.com"))
-            v.button_styled("hm-skill", "${symbol("🤖", "⚙")}  Install Agent Skill", item_st, .OpenModal("skill"))
+            v.button_styled("hm-docs", "${symbol("📖", "≡")}  产品文档", item_st, .OpenUrl("https://saboorsarem.github.io/Blood-Office/"))
+            v.button_styled("hm-issue", "${symbol("💬", "✉")}  报告问题", item_st, .OpenUrl("https://github.com"))
+            v.button_styled("hm-feat", "${symbol("💡", "✎")}  功能建议", item_st, .OpenUrl("https://github.com"))
+            v.button_styled("hm-skill", "${symbol("🤖", "⚙")}  安装 Agent 技能", item_st, .OpenModal("skill"))
             v.rect("hm-sep", ui.Box { w: .Fill, h: .Fixed(1.0), style: v.style(ui.Style { bg: .Some(ucol(theme_border(s.dark_mode))) }) })
-            v.button_styled("hm-upd", "↻  Check for updates", item_st, .CheckUpdates)
-            v.button_styled("hm-about", "${symbol("ⓘ", "ℹ")}  About Blood Office", item_st, .OpenModal("about"))
+            v.button_styled("hm-upd", "↻  检查更新", item_st, .CheckUpdates)
+            v.button_styled("hm-about", "${symbol("ⓘ", "ℹ")}  关于 Blood Office", item_st, .OpenModal("about"))
         }
     }
 }
@@ -138,47 +135,47 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                         lbl_b(mut v, "B", 0xFFFFFFu32, 30.0)
                     }
                     lbl_b(mut v, "Blood Office", theme_text(s.dark_mode), 30.0)
-                    lbl(mut v, "Version ${app_version()} — written entirely in the Blood programming language.", theme_muted(s.dark_mode), 12.5)
+                    lbl(mut v, "版本 ${app_version()} — 完全用 Blood 编程语言编写。", theme_muted(s.dark_mode), 12.5)
                 }
                 v.rect("ab-rule", ui.Box { w: .Fill, h: .Fixed(1.0), style: v.style(ui.Style { bg: .Some(ucol(theme_border(s.dark_mode))) }) })
-                lbl(mut v, "Writer, Calc, and Slides sharing one native GPU-accelerated shell on Blood's ui toolkit (Direct3D 12 + DirectWrite on Windows).", theme_text(s.dark_mode), 12.5)
-                lbl(mut v, "Formats: .docx, .xlsx, .pptx OpenXML, .pdf, .csv/.tsv, .md, and native .bdoc/.bsheet/.bslides JSON formats.", theme_text(s.dark_mode), 12.0)
-                lbl(mut v, "Shortcuts: Ctrl+S Save  •  Ctrl+O Open  •  Ctrl+N New  •  Ctrl+Z Undo  •  Ctrl+Y Redo  •  Arrows in Calc  •  Arrow keys & Esc in Present.", theme_muted(s.dark_mode), 11.5)
+                lbl(mut v, "文档、表格与演示共用一个基于 Blood ui 工具包的原生 GPU 加速外壳。", theme_text(s.dark_mode), 12.5)
+                lbl(mut v, "格式：.docx、.xlsx、.pptx OpenXML、.pdf、.csv/.tsv、.md，以及原生 .bdoc/.bsheet/.bslides JSON 格式。", theme_text(s.dark_mode), 12.0)
+                lbl(mut v, "快捷键：Ctrl+S 保存  •  Ctrl+O 打开  •  Ctrl+N 新建  •  Ctrl+Z 撤销  •  Ctrl+Y 重做  •  表格中用方向键  •  放映中方向键与 Esc", theme_muted(s.dark_mode), 11.5)
                 v.row("ab-links", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    prim_btn(mut v, "ab-repo", "GitHub Repo", .OpenUrl("https://github.com/saboorsarem/Blood-Office"))
-                    sec_btn(mut v, s.dark_mode, "ab-rel", "Get Updates", .OpenUrl("https://github.com/saboorsarem/Blood-Office/releases/latest"))
+                    prim_btn(mut v, "ab-repo", "GitHub 仓库", .OpenUrl("https://github.com/saboorsarem/Blood-Office"))
+                    sec_btn(mut v, s.dark_mode, "ab-rel", "获取更新", .OpenUrl("https://github.com/saboorsarem/Blood-Office/releases/latest"))
                 }
                 v.row("about-btns", ui.Box { w: .Fill, gap: 8.0, align: .Center }) { mut v =>
-                    prim_btn(mut v, "ab-close", "Close", .CloseModal)
-                    sec_btn(mut v, s.dark_mode, "ab-samples", "Load Sample Doc", .NewSample)
+                    prim_btn(mut v, "ab-close", "关闭", .CloseModal)
+                    sec_btn(mut v, s.dark_mode, "ab-samples", "载入示例文档", .NewSample)
                 }
             } else if s.modal == "skill" {
-                lbl_b(mut v, "Install Agent Skill", theme_text(s.dark_mode), 20.0)
+                lbl_b(mut v, "安装 Agent 技能", theme_text(s.dark_mode), 20.0)
                 lbl(mut v, "Give AI coding agents a skill that knows every Blood Office CLI command, MCP tool, and file format. Writes SKILL.md into your home folder as ~/.claude/skills/blood-office/ or ~/.cursor/skills/blood-office/.", theme_muted(s.dark_mode), 12.0)
                 v.row("sk-btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    prim_btn(mut v, "sk-claude", "Install for Claude Code", .InstallAgentSkill("claude"))
-                    prim_btn(mut v, "sk-cursor", "Install for Cursor", .InstallAgentSkill("cursor"))
+                    prim_btn(mut v, "sk-claude", "为 Claude Code 安装", .InstallAgentSkill("claude"))
+                    prim_btn(mut v, "sk-cursor", "为 Cursor 安装", .InstallAgentSkill("cursor"))
                 }
                 lbl(mut v, s.status, theme_muted(s.dark_mode), 11.5)
                 v.row("sk-close-row", ui.Box { w: .Fill, gap: 8.0, align: .Center }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "sk-close", "Close", .CloseModal)
+                    sec_btn(mut v, s.dark_mode, "sk-close", "关闭", .CloseModal)
                 }
             } else if s.modal == "mailings" {
-                lbl_b(mut v, "Mail Merge Preview", theme_text(s.dark_mode), 20.0)
+                lbl_b(mut v, "邮件合并预览", theme_text(s.dark_mode), 20.0)
                 lbl(mut v, "Point at a recipients CSV; the document's {Field} placeholders are filled per record.", theme_muted(s.dark_mode), 12.0)
                 let mm_fst = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let mm_fsid = v.style(mm_fst)
                 let mm_spec = ui.FieldSpec { style: mm_fsid, font: .Some(mm_fst.font) }
-                v.field("mm-path", "CSV path", s.mm_path, mm_spec, { move t => .MMPathInput(t) })
+                v.field("mm-path", "CSV 路径", s.mm_path, mm_spec, { move t => .MMPathInput(t) })
                 v.row("mm-actions", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    prim_btn(mut v, "mm-load", "Load CSV", .MMLoad)
+                    prim_btn(mut v, "mm-load", "载入 CSV", .MMLoad)
                 }
                 if s.mm_records.len() >= 2 {
                     let rec_n = s.mm_records.len() - 1
                     lbl(mut v, "Record ${s.mm_rec + 1} of ${rec_n}", theme_muted(s.dark_mode), 11.5)
                     v.row("mm-nav", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                        sec_btn(mut v, s.dark_mode, "mm-prev", "← Previous", .MMPrev)
-                        sec_btn(mut v, s.dark_mode, "mm-next", "Next →", .MMNext)
+                        sec_btn(mut v, s.dark_mode, "mm-prev", "← 上一条", .MMPrev)
+                        sec_btn(mut v, s.dark_mode, "mm-next", "下一条 →", .MMNext)
                     }
                     let mm_fields = s.mm_records[0].clone()
                     let mm_values = s.mm_records[s.mm_rec + 1].clone()
@@ -194,15 +191,15 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                     }
                 }
                 v.row("mm-close-row", ui.Box { w: .Fill, gap: 8.0, align: .Center }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "mm-close", "Close", .CloseModal)
+                    sec_btn(mut v, s.dark_mode, "mm-close", "关闭", .CloseModal)
                 }
             } else if s.modal == "new" {
-                lbl_b(mut v, "Create New Document", theme_text(s.dark_mode), 20.0)
+                lbl_b(mut v, "新建文档", theme_text(s.dark_mode), 20.0)
                 lbl(mut v, "Start fresh or load a rich starter template in the current studio.", theme_muted(s.dark_mode), 12.0)
                 v.row("new-btns", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
-                    prim_btn(mut v, "nb-blank", "Blank Document", .NewBlank)
-                    sec_btn(mut v, s.dark_mode, "nb-sample", "Starter Template", .NewSample)
-                    sec_btn(mut v, s.dark_mode, "nb-cancel", "Cancel", .CloseModal)
+                    prim_btn(mut v, "nb-blank", "空白文档", .NewBlank)
+                    sec_btn(mut v, s.dark_mode, "nb-sample", "入门模板", .NewSample)
+                    sec_btn(mut v, s.dark_mode, "nb-cancel", "取消", .CloseModal)
                 }
             } else if s.modal == "rule" {
                 lbl_b(mut v, "Conditional Format — column ${col_letters(s.c_col)}", theme_text(s.dark_mode), 18.0)
@@ -215,8 +212,8 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                 let rf2 = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let rsid2 = v.style(rf2)
                 let rspec2 = ui.FieldSpec { style: rsid2, font: .Some(rf2.font) }
-                v.field("rule-value", "Number", s.rule_buf, rspec2, { move t2 => .RuleValueInput(t2) })
-                lbl_b(mut v, "Fill color", theme_text(s.dark_mode), 12.0)
+                v.field("rule-value", "数字", s.rule_buf, rspec2, { move t2 => .RuleValueInput(t2) })
+                lbl_b(mut v, "填充颜色", theme_text(s.dark_mode), 12.0)
                 v.row("rule-colors", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
                     let rcols: [str; 4] = ["D62839", "2F855A", "2B6CB0", "B7791F"]
                     for ci in 0..4u64 {
@@ -232,17 +229,17 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                     }
                 }
                 v.row("rule-btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    prim_btn(mut v, "rule-ok", "Add Rule", .RuleCommit)
-                    sec_btn(mut v, s.dark_mode, "rule-clear", "Clear Column Rules", .RuleClear)
-                    sec_btn(mut v, s.dark_mode, "rule-cancel", "Cancel", .CloseModal)
+                    prim_btn(mut v, "rule-ok", "添加规则", .RuleCommit)
+                    sec_btn(mut v, s.dark_mode, "rule-clear", "清除本列规则", .RuleClear)
+                    sec_btn(mut v, s.dark_mode, "rule-cancel", "取消", .CloseModal)
                 }
             } else if s.modal == "whatif" {
-                lbl_b(mut v, "What-If Goal Seek", theme_text(s.dark_mode), 18.0)
+                lbl_b(mut v, "假设分析 · 单变量求解", theme_text(s.dark_mode), 18.0)
                 lbl(mut v, "Adjust ${cell_ref(s.c_row, s.c_col)} until ${cell_ref(s.c_row, s.c_col + 1)} reaches the target.", theme_muted(s.dark_mode), 12.0)
                 let wf = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let wsid = v.style(wf)
                 let wspec = ui.FieldSpec { style: wsid, font: .Some(wf.font) }
-                v.field("whatif-target", "Target value", s.whatif_buf, wspec, { move t3 => .WhatIfInput(t3) })
+                v.field("whatif-target", "目标值", s.whatif_buf, wspec, { move t3 => .WhatIfInput(t3) })
                 let base = parse_rule_value(get_cell(s.calc.sheets[s.calc.active], s.c_row, s.c_col).raw.trim())
                 if base != 9.0e300 {
                     let vals: Vec<f64> = [base * 0.8, base, base * 1.2]
@@ -255,18 +252,18 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                     lbl(mut v, "Preview:${strip}", theme_muted(s.dark_mode), 11.5)
                 }
                 v.row("whatif-btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    prim_btn(mut v, "whatif-ok", "Solve", .WhatIfCommit)
-                    sec_btn(mut v, s.dark_mode, "whatif-cancel", "Cancel", .CloseModal)
+                    prim_btn(mut v, "whatif-ok", "求解", .WhatIfCommit)
+                    sec_btn(mut v, s.dark_mode, "whatif-cancel", "取消", .CloseModal)
                 }
             } else if s.modal == "rename_sheet" {
-                lbl_b(mut v, "Rename Sheet", theme_text(s.dark_mode), 18.0)
+                lbl_b(mut v, "重命名工作表", theme_text(s.dark_mode), 18.0)
                 let rf = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let rsid = v.style(rf)
                 let rspec = ui.FieldSpec { style: rsid, font: .Some(rf.font) }
-                v.field("rename-sheet-field", "Sheet name", s.rename_buf, rspec, { move t => .RenameSheetInput(t) })
+                v.field("rename-sheet-field", "工作表名称", s.rename_buf, rspec, { move t => .RenameSheetInput(t) })
                 v.row("ren-btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    prim_btn(mut v, "ren-ok", "Rename", .ConfirmRenameSheet)
-                    sec_btn(mut v, s.dark_mode, "ren-cancel", "Cancel", .CloseModal)
+                    prim_btn(mut v, "ren-ok", "重命名", .ConfirmRenameSheet)
+                    sec_btn(mut v, s.dark_mode, "ren-cancel", "取消", .CloseModal)
                 }
             }
         }

@@ -11,7 +11,7 @@ fn draw_doc_tabs(mut v: ui.View<Msg>, s: State) {
                 sec_btn(mut v, s.dark_mode, "dtab-x-${i}", "×", .WTabClose(i))
             }
         }
-        prim_btn(mut v, "dtab-new", "+ Tab", .WTabNew)
+        prim_btn(mut v, "dtab-new", "+ 标签页", .WTabNew)
     }
 }
 
@@ -26,15 +26,17 @@ fn style_card(mut v: ui.View<Msg>, s: State, key: str, name: str, active: bool) 
         radius: 6.0
         font: ui.Font.sized(11.0, ui.FACE_REGULAR)
     })
-    v.button_styled(key, "AaBb ${name}", st, .WStyle(name.clone()))
+    let label = if name == "Normal" { "正文" } else if name == "Title" { "标题" } else if name == "Subtitle" { "副标题" } else if name == "Heading 1" { "标题 1" } else if name == "Heading 2" { "标题 2" } else if name == "Heading 3" { "标题 3" } else if name == "Quote" { "引用" } else if name == "Code" { "代码" } else { name }
+    v.button_styled(key, "AaBb ${label}", st, .WStyle(name.clone()))
 }
 
 fn draw_ribbon_tabs(mut v: ui.View<Msg>, s: State) {
     let st = v.style(st_box(theme_ribbon(s.dark_mode), 0.0, 0.0, 0.0))
     v.row("ribbon-tabs", ui.Box { w: .Fill, h: .Fixed(30.0), gap: 4.0, align: .Center, style: st }) { mut v =>
         let tabs: [str; 10] = ["File", "Home", "Insert", "Draw", "Design", "Layout", "References", "Mailings", "Review", "View"]
+        let labels: [str; 10] = ["文件", "开始", "插入", "绘图", "设计", "布局", "引用", "邮件", "审阅", "视图"]
         for i in 0..10u64 {
-            tool_btn(mut v, s.dark_mode, "rt-${i}", tabs[i].clone(), s.ribbon_tab == tabs[i], .RibbonTab(tabs[i].clone()))
+            tool_btn(mut v, s.dark_mode, "rt-${i}", labels[i].clone(), s.ribbon_tab == tabs[i], .RibbonTab(tabs[i].clone()))
         }
     }
 }
@@ -46,24 +48,24 @@ fn draw_writer_ribbon(mut v: ui.View<Msg>, s: State) {
     let cur = if s.w_sel < s.writer.paragraphs.len() { s.writer.paragraphs[s.w_sel].clone() } else { WPara {} }
     v.row("w-ribbon", ui.Box { w: .Fill, h: .Fixed(48.0), gap: 6.0, align: .Center, style: rb }) { mut v =>
         if s.ribbon_tab == "File" {
-            prim_btn(mut v, "f-new", "+ New", .OpenModal("new"))
-            sec_btn(mut v, s.dark_mode, "f-open", "Open", .OpenDialog)
-            sec_btn(mut v, s.dark_mode, "f-save", "Save", .Save)
-            sec_btn(mut v, s.dark_mode, "f-saveas", "Save As", .SaveAs)
-            prim_btn(mut v, "f-export", "Export PDF", .ExportPrimary)
+            prim_btn(mut v, "f-new", "+ 新建", .OpenModal("new"))
+            sec_btn(mut v, s.dark_mode, "f-open", "打开", .OpenDialog)
+            sec_btn(mut v, s.dark_mode, "f-save", "保存", .Save)
+            sec_btn(mut v, s.dark_mode, "f-saveas", "另存为", .SaveAs)
+            prim_btn(mut v, "f-export", "导出 PDF", .ExportPrimary)
             lbl(mut v, "Blood Office ${app_version()}", theme_muted(s.dark_mode), 11.0)
         } else if s.ribbon_tab == "Draw" {
             let pens: [str; 5] = ["black", "red", "blue", "marker", "yellow"]
-            let plabels: [str; 5] = ["Pen", "Red Pen", "Blue Pen", "Marker", "Yellow Highlighter"]
+            let plabels: [str; 5] = ["钢笔", "红笔", "蓝笔", "记号笔", "黄色荧光笔"]
             for pi in 0..5u64 {
                 tool_btn(mut v, s.dark_mode, "wpen-${pi}", plabels[pi].clone(), s.w_pen == pens[pi], .WPen(pens[pi].clone()))
             }
             vsep(mut v, s.dark_mode, "wpvs1")
-            tool_btn(mut v, s.dark_mode, "wdraw-on", "Draw", s.w_draw, .WDrawToggle)
-            sec_btn(mut v, s.dark_mode, "wdraw-clear", "Clear All", .WInkClear)
-            lbl(mut v, if s.w_draw { "Drawing mode is on — ink strokes are not persisted into DOCX in this build." } else { "Pick a pen and toggle Draw to annotate." }, theme_muted(s.dark_mode), 11.0)
+            tool_btn(mut v, s.dark_mode, "wdraw-on", "绘图", s.w_draw, .WDrawToggle)
+            sec_btn(mut v, s.dark_mode, "wdraw-clear", "全部清除", .WInkClear)
+            lbl(mut v, if s.w_draw { "绘图模式已开启——本版本墨迹不会保存到 DOCX。" } else { "选择一支笔并开启绘图进行标注。" }, theme_muted(s.dark_mode), 11.0)
         } else if s.ribbon_tab == "Design" {
-            let themes: [str; 5] = ["Theme 1", "Theme 2", "Theme 3", "Theme 4", "Theme 5"]
+            let themes: [str; 5] = ["主题 1", "主题 2", "主题 3", "主题 4", "主题 5"]
             let page_colors: [str; 5] = ["", "FDF6E3", "EEF2FF", "F0FDF4", "FFF1F2"]
             for ti in 0..5u64 {
                 tool_btn(mut v, s.dark_mode, "wd-th-${ti}", themes[ti].clone(), s.writer.page_color == page_colors[ti], .WPageColor(page_colors[ti].clone()))
@@ -72,72 +74,72 @@ fn draw_writer_ribbon(mut v: ui.View<Msg>, s: State) {
             let fst2 = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
             let fsid2 = v.style(fst2)
             let fspec2 = ui.FieldSpec { style: fsid2, font: .Some(fst2.font) }
-            v.field("w-watermark-f", "Watermark text", s.writer.watermark, fspec2, { move t => .WWatermarkInput(t) })
-            lbl(mut v, "Watermark renders across the page and is stored on the document model.", theme_muted(s.dark_mode), 11.0)
+            v.field("w-watermark-f", "水印文字", s.writer.watermark, fspec2, { move t => .WWatermarkInput(t) })
+            lbl(mut v, "水印会显示在整页上，并保存在文档模型中。", theme_muted(s.dark_mode), 11.0)
         } else if s.ribbon_tab == "References" {
-            prim_btn(mut v, "wref-toc", "Insert Table of Contents", .WInsertToc)
+            prim_btn(mut v, "wref-toc", "插入目录", .WInsertToc)
             vsep(mut v, s.dark_mode, "wrfvs1")
             let fst3 = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
             let fsid3 = v.style(fst3)
             let fspec3 = ui.FieldSpec { style: fsid3, font: .Some(fst3.font) }
-            v.field("w-footnote-f", "Footnote text", s.w_note_buf, fspec3, { move t => .WFootnoteInput(t) })
-            sec_btn(mut v, s.dark_mode, "wref-fn", "Insert Footnote", .WInsertFootnote)
+            v.field("w-footnote-f", "脚注文字", s.w_note_buf, fspec3, { move t => .WFootnoteInput(t) })
+            sec_btn(mut v, s.dark_mode, "wref-fn", "插入脚注", .WInsertFootnote)
             vsep(mut v, s.dark_mode, "wrfvs2")
-            v.field("w-citation-f", "Citation (Author, Year)", s.w_cit_buf, fspec3, { move t => .WCitationInput(t) })
-            sec_btn(mut v, s.dark_mode, "wref-cit", "Insert Citation", .WInsertCitation)
+            v.field("w-citation-f", "引文（作者，年份）", s.w_cit_buf, fspec3, { move t => .WCitationInput(t) })
+            sec_btn(mut v, s.dark_mode, "wref-cit", "插入引文", .WInsertCitation)
             lbl(mut v, "${s.writer.footnotes.len()} footnote(s)  •  ${s.writer.citations.len()} citation(s)", theme_muted(s.dark_mode), 11.0)
         } else if s.ribbon_tab == "Insert" {
-            tool_btn(mut v, s.dark_mode, "wtbl", "⊞ Table", para_is_table(cur), .WInsertTable)
+            tool_btn(mut v, s.dark_mode, "wtbl", "⊞ 表格", para_is_table(cur), .WInsertTable)
             vsep(mut v, s.dark_mode, "ivs1")
-            tool_btn(mut v, s.dark_mode, "wbul", "• List", cur.list_kind == "bullet", .WListToggle("bullet"))
-            tool_btn(mut v, s.dark_mode, "wnum", "1. List", cur.list_kind == "number", .WListToggle("number"))
+            tool_btn(mut v, s.dark_mode, "wbul", "• 列表", cur.list_kind == "bullet", .WListToggle("bullet"))
+            tool_btn(mut v, s.dark_mode, "wnum", "1. 编号", cur.list_kind == "number", .WListToggle("number"))
         } else if s.ribbon_tab == "Layout" {
-            tool_btn(mut v, s.dark_mode, "al-l", "Left", cur.align == "left", .WAlign("left"))
-            tool_btn(mut v, s.dark_mode, "al-c", "Center", cur.align == "center", .WAlign("center"))
-            tool_btn(mut v, s.dark_mode, "al-r", "Right", cur.align == "right", .WAlign("right"))
-            tool_btn(mut v, s.dark_mode, "al-j", "Justify", cur.align == "justify", .WAlign("justify"))
+            tool_btn(mut v, s.dark_mode, "al-l", "左对齐", cur.align == "left", .WAlign("left"))
+            tool_btn(mut v, s.dark_mode, "al-c", "居中", cur.align == "center", .WAlign("center"))
+            tool_btn(mut v, s.dark_mode, "al-r", "右对齐", cur.align == "right", .WAlign("right"))
+            tool_btn(mut v, s.dark_mode, "al-j", "两端对齐", cur.align == "justify", .WAlign("justify"))
             vsep(mut v, s.dark_mode, "lvs1")
-            tool_btn(mut v, s.dark_mode, "ind-", "← Indent", false, .WIndentStep(-360))
-            tool_btn(mut v, s.dark_mode, "ind+", "Indent →", false, .WIndentStep(360))
+            tool_btn(mut v, s.dark_mode, "ind-", "← 缩进", false, .WIndentStep(-360))
+            tool_btn(mut v, s.dark_mode, "ind+", "缩进 →", false, .WIndentStep(360))
             vsep(mut v, s.dark_mode, "lvs2")
-            tool_btn(mut v, s.dark_mode, "ln-", "Line −", false, .WLineStep(-1))
-            tool_btn(mut v, s.dark_mode, "ln+", "Line +", false, .WLineStep(1))
+            tool_btn(mut v, s.dark_mode, "ln-", "行距 −", false, .WLineStep(-1))
+            tool_btn(mut v, s.dark_mode, "ln+", "行距 +", false, .WLineStep(1))
             vsep(mut v, s.dark_mode, "lvs3")
-            tool_btn(mut v, s.dark_mode, "or-p", "Portrait", s.writer.orientation == "portrait", .WOrientation("portrait"))
-            tool_btn(mut v, s.dark_mode, "or-l", "Landscape", s.writer.orientation == "landscape", .WOrientation("landscape"))
-            tool_btn(mut v, s.dark_mode, "mg-", "Margins −", false, .WMarginStep(-180))
-            tool_btn(mut v, s.dark_mode, "mg+", "Margins +", false, .WMarginStep(180))
+            tool_btn(mut v, s.dark_mode, "or-p", "纵向", s.writer.orientation == "portrait", .WOrientation("portrait"))
+            tool_btn(mut v, s.dark_mode, "or-l", "横向", s.writer.orientation == "landscape", .WOrientation("landscape"))
+            tool_btn(mut v, s.dark_mode, "mg-", "页边距 −", false, .WMarginStep(-180))
+            tool_btn(mut v, s.dark_mode, "mg+", "页边距 +", false, .WMarginStep(180))
             vsep(mut v, s.dark_mode, "lvs4")
-            tool_btn(mut v, s.dark_mode, "col-1", "1 Col", s.writer.columns == 1u64, .WColumns(1))
-            tool_btn(mut v, s.dark_mode, "col-2", "2 Col", s.writer.columns == 2u64, .WColumns(2))
-            tool_btn(mut v, s.dark_mode, "col-3", "3 Col", s.writer.columns == 3u64, .WColumns(3))
-            tool_btn(mut v, s.dark_mode, "pgb", "Page Border", !s.writer.page_border.is_empty(), .WPageBorder(s.writer.page_border.is_empty()))
-            tool_btn(mut v, s.dark_mode, "lnum", "Line Numbers", s.writer.line_numbers, .WLineNumbers(!s.writer.line_numbers))
-            tool_btn(mut v, s.dark_mode, "hyph", "Hyphenation", s.writer.hyphenation, .WHyphenation(!s.writer.hyphenation))
+            tool_btn(mut v, s.dark_mode, "col-1", "1 栏", s.writer.columns == 1u64, .WColumns(1))
+            tool_btn(mut v, s.dark_mode, "col-2", "2 栏", s.writer.columns == 2u64, .WColumns(2))
+            tool_btn(mut v, s.dark_mode, "col-3", "3 栏", s.writer.columns == 3u64, .WColumns(3))
+            tool_btn(mut v, s.dark_mode, "pgb", "页面边框", !s.writer.page_border.is_empty(), .WPageBorder(s.writer.page_border.is_empty()))
+            tool_btn(mut v, s.dark_mode, "lnum", "行号", s.writer.line_numbers, .WLineNumbers(!s.writer.line_numbers))
+            tool_btn(mut v, s.dark_mode, "hyph", "断字", s.writer.hyphenation, .WHyphenation(!s.writer.hyphenation))
         } else if s.ribbon_tab == "Review" {
-            tool_btn(mut v, s.dark_mode, "wtrk", "Track Changes", s.track_changes, .WToggleTrackChanges)
-            tool_btn(mut v, s.dark_mode, "wacc", "Accept All", false, .WAcceptRevisions)
-            tool_btn(mut v, s.dark_mode, "wrej", "Reject All", false, .WRejectRevisions)
-            lbl(mut v, if s.track_changes { "Track changes is on — revisions appear on the page as you edit." } else { "Track changes is off." }, theme_muted(s.dark_mode), 11.0)
+            tool_btn(mut v, s.dark_mode, "wtrk", "修订跟踪", s.track_changes, .WToggleTrackChanges)
+            tool_btn(mut v, s.dark_mode, "wacc", "全部接受", false, .WAcceptRevisions)
+            tool_btn(mut v, s.dark_mode, "wrej", "全部拒绝", false, .WRejectRevisions)
+            lbl(mut v, if s.track_changes { "修订跟踪已开启——编辑时修订会显示在页面上。" } else { "修订跟踪已关闭。" }, theme_muted(s.dark_mode), 11.0)
         } else if s.ribbon_tab == "View" {
-            tool_btn(mut v, s.dark_mode, "vw-side", "Outline", s.sidebar_open, .ToggleSidebar)
-            tool_btn(mut v, s.dark_mode, "vw-insp", "Inspector", s.inspector_open, .ToggleInspector)
-            tool_btn(mut v, s.dark_mode, "vw-styles", "Styles Pane", s.styles_open, .ToggleStylesPane)
-            tool_btn(mut v, s.dark_mode, "vw-dark", "Dark Mode", s.dark_mode, .ToggleDarkMode)
+            tool_btn(mut v, s.dark_mode, "vw-side", "大纲", s.sidebar_open, .ToggleSidebar)
+            tool_btn(mut v, s.dark_mode, "vw-insp", "检查器", s.inspector_open, .ToggleInspector)
+            tool_btn(mut v, s.dark_mode, "vw-styles", "样式窗格", s.styles_open, .ToggleStylesPane)
+            tool_btn(mut v, s.dark_mode, "vw-dark", "深色模式", s.dark_mode, .ToggleDarkMode)
             vsep(mut v, s.dark_mode, "vwvs-z")
             sec_btn(mut v, s.dark_mode, "vw-100", "100%", .ZoomReset)
-            sec_btn(mut v, s.dark_mode, "vw-fitw", "Page Width", .ZoomFitWidth(v.vp().w.to_u64()))
-            sec_btn(mut v, s.dark_mode, "vw-fitp", "One Page", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
+            sec_btn(mut v, s.dark_mode, "vw-fitw", "页面宽度", .ZoomFitWidth(v.vp().w.to_u64()))
+            sec_btn(mut v, s.dark_mode, "vw-fitp", "单页", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
         } else if s.ribbon_tab == "Mailings" {
-            tool_btn(mut v, s.dark_mode, "mm-open", "Mail Merge…", s.modal == "mailings", .OpenModal("mailings"))
-            lbl(mut v, "Use {Field} placeholders in the document, then preview each CSV record here.", theme_muted(s.dark_mode), 11.0)
+            tool_btn(mut v, s.dark_mode, "mm-open", "邮件合并…", s.modal == "mailings", .OpenModal("mailings"))
+            lbl(mut v, "在文档中使用 {Field} 占位符，然后在此预览每条 CSV 记录。", theme_muted(s.dark_mode), 11.0)
         } else {
         let styles: [str; 8] = ["Normal", "Title", "Subtitle", "Heading 1", "Heading 2", "Heading 3", "Quote", "Code"]
         for i in 0..8u64 {
             style_card(mut v, s, "st-${i}", styles[i].clone(), cur.style == styles[i])
         }
         vsep(mut v, s.dark_mode, "vs-st")
-        tool_btn(mut v, s.dark_mode, "wstyles", "Styles Pane", s.styles_open, .ToggleStylesPane)
+        tool_btn(mut v, s.dark_mode, "wstyles", "样式窗格", s.styles_open, .ToggleStylesPane)
         vsep(mut v, s.dark_mode, "vs1")
         tool_btn(mut v, s.dark_mode, "wb", "B", cur.bold, .WToggleBold)
         tool_btn(mut v, s.dark_mode, "wi", "I", cur.italic, .WToggleItalic)
@@ -164,15 +166,15 @@ fn draw_writer_ribbon(mut v: ui.View<Msg>, s: State) {
             v.button_styled("wc-${c}", "●", cbtn, .WColor(colors[c].clone()))
         }
         vsep(mut v, s.dark_mode, "vs3")
-        tool_btn(mut v, s.dark_mode, "wbul", "• List", cur.list_kind == "bullet", .WListToggle("bullet"))
-        tool_btn(mut v, s.dark_mode, "wnum", "1. List", cur.list_kind == "number", .WListToggle("number"))
+        tool_btn(mut v, s.dark_mode, "wbul", "• 列表", cur.list_kind == "bullet", .WListToggle("bullet"))
+        tool_btn(mut v, s.dark_mode, "wnum", "1. 编号", cur.list_kind == "number", .WListToggle("number"))
         vsep(mut v, s.dark_mode, "vs5")
-        tool_btn(mut v, s.dark_mode, "wtbl", "⊞ Table", para_is_table(cur), .WInsertTable)
+        tool_btn(mut v, s.dark_mode, "wtbl", "⊞ 表格", para_is_table(cur), .WInsertTable)
         vsep(mut v, s.dark_mode, "vs4")
-        tool_btn(mut v, s.dark_mode, "al-l", "Left", cur.align == "left", .WAlign("left"))
-        tool_btn(mut v, s.dark_mode, "al-c", "Center", cur.align == "center", .WAlign("center"))
-        tool_btn(mut v, s.dark_mode, "al-r", "Right", cur.align == "right", .WAlign("right"))
-        tool_btn(mut v, s.dark_mode, "al-j", "Justify", cur.align == "justify", .WAlign("justify"))
+        tool_btn(mut v, s.dark_mode, "al-l", "左对齐", cur.align == "left", .WAlign("left"))
+        tool_btn(mut v, s.dark_mode, "al-c", "居中", cur.align == "center", .WAlign("center"))
+        tool_btn(mut v, s.dark_mode, "al-r", "右对齐", cur.align == "right", .WAlign("right"))
+        tool_btn(mut v, s.dark_mode, "al-j", "两端对齐", cur.align == "justify", .WAlign("justify"))
         }
     }
 }
@@ -221,7 +223,7 @@ priv fn draw_writer_page_table(mut v: ui.View<Msg>, s: State, ix: u64) {
                             }
                             let fst = v.style(fstyle)
                             let spec = ui.FieldSpec { w: .Fill, h: .Fixed(20.0), font: .Some(fstyle.font), style: fst }
-                            v.field("tedit", "Cell text", table_cell_text(tb, r, c), spec, { move txt => .WTableInput(txt) })
+                            v.field("tedit", "单元格文字", table_cell_text(tb, r, c), spec, { move txt => .WTableInput(txt) })
                         } else {
                             let tst = v.style(ui.Style {
                                 font: ui.Font.sized(11.0, if is_head || table_cell_bold(tb, r, c) { ui.FACE_BOLD } else { ui.FACE_REGULAR })
@@ -275,7 +277,7 @@ fn draw_writer_page_para(mut v: ui.View<Msg>, s: State, ix: u64, num_n: u64) {
             }
             let fst = v.style(fstyle)
             let spec = ui.FieldSpec { w: .Fill, h: .Fixed(font_sz + 14.0), font: .Some(fstyle.font), style: fst }
-            v.field("w-edit", "Paragraph text", p.text, spec, { move text => .WTextInput(text) })
+            v.field("w-edit", "段落文字", p.text, spec, { move text => .WTextInput(text) })
             v.on_key(ui.KeyIn.Enter, ui.Mods {}, .WNewLine)
         } else {
             let tst = v.style(ui.Style {
@@ -285,7 +287,7 @@ fn draw_writer_page_para(mut v: ui.View<Msg>, s: State, ix: u64, num_n: u64) {
                 pad: ui.Insets.xy(2.0, 4.0)
                 bg: .Some(ucol(if p.highlight != "" { parse_hex_color(p.highlight) } else { if s.dark_mode { 0x0B0B0Eu32 } else { 0xFFFFFFu32 } }))
             })
-            let shown = if p.text.is_empty() { "Click to write…" } else { p.text }
+            let shown = if p.text.is_empty() { "点击此处输入…" } else { p.text }
             if p.underline || p.strike {
                 v.col("uw", ui.Box { w: .Fill, gap: 1.0 }) { mut v =>
                     v.text_box("w-text", shown, .Fill, .Hug, tst)
@@ -320,14 +322,14 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
         // Left outline rail
         let rail_st = v.style(st_box(theme_panel(s.dark_mode), 12.0, 12.0, 0.0))
         if s.sidebar_open { v.col("w-outline", ui.Box { w: .Fixed(200.0), h: .Fill, gap: 8.0, style: rail_st }) { mut v =>
-            lbl_b(mut v, "DOCUMENT OUTLINE", theme_text(s.dark_mode), 11.5)
+            lbl_b(mut v, "文档大纲", theme_text(s.dark_mode), 11.5)
             lbl(mut v, s.writer.title, theme_muted(s.dark_mode), 11.0)
             let scroll_st = v.style(st_box(theme_panel(s.dark_mode), 0.0, 0.0, 0.0))
             v.scroll("w-out-scroll", ui.Box { w: .Fill, h: .Fill, gap: 4.0, style: scroll_st }) { mut v =>
                 for i in 0..s.writer.paragraphs.len() {
                     let p = s.writer.paragraphs[i]
                     if para_is_table(p) {
-                        let label = "⊞ Table (${p.table.rows}×${p.table.cols})"
+                        let label = "⊞ 表格（${p.table.rows}×${p.table.cols}）"
                         sec_btn(mut v, s.dark_mode, "out-${i}", label, .WSelect(i))
                     } else if p.style != "Normal" || i == s.w_sel {
                         let prefix = match p.style {
@@ -335,7 +337,7 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
                             "Heading 1" => "H1 "
                             "Heading 2" => "H2 "
                             "Heading 3" => "H3 "
-                            "Quote" => "❝ "
+                            "引言" => "❝ "
                             _ => "  "
                         }
                         let label = "${prefix}${p.text}"
@@ -366,7 +368,7 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
                 let zp = zoom_scale(s.zoom)
                 v.col("w-page", ui.Box { w: .Fixed(816.0 * zp), h: .Hug, min_h: 1056.0 * zp, gap: 8.0, style: page_st }) { mut v =>
                     let page_num = s.w_sel / 28 + 1
-                    lbl(mut v, "Blood Office Writer  •  Page ${page_num}  •  A4", 0x8A8F9Cu32, 10.5)
+                    lbl(mut v, "Blood Office 文档  •  第 ${page_num} 页  •  A4", 0x8A8F9Cu32, 10.5)
                     if !s.writer.watermark.is_empty() {
                         lbl(mut v, s.writer.watermark, 0x9AA0AEu32, 30.0)
                     }
@@ -374,13 +376,13 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
                         draw_writer_page_para(mut v, s, i, list_num_for(s.writer.paragraphs, i))
                     }
                     if s.writer.footnotes.len() > 0 {
-                        lbl_b(mut v, "Footnotes", 0x8A8F9Cu32, 10.5)
+                        lbl_b(mut v, "脚注", 0x8A8F9Cu32, 10.5)
                         for fi in 0..s.writer.footnotes.len() {
                             lbl(mut v, "${fi + 1}. ${s.writer.footnotes[fi]}", 0x8A8F9Cu32, 10.5)
                         }
                     }
                     if s.writer.citations.len() > 0 {
-                        lbl_b(mut v, "Citations", 0x8A8F9Cu32, 10.5)
+                        lbl_b(mut v, "引文", 0x8A8F9Cu32, 10.5)
                         for ci in 0..s.writer.citations.len() {
                             lbl(mut v, "${s.writer.citations[ci]}", 0x8A8F9Cu32, 10.5)
                         }
@@ -395,54 +397,54 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
         if s.inspector_open {
         v.col("w-insp", ui.Box { w: .Fixed(248.0), h: .Fill, gap: 8.0, style: insp_st }) { mut v =>
             v.row("insp-head", ui.Box { w: .Fill, gap: 6.0, align: .Center, style: insp_row }) { mut v =>
-                lbl_b(mut v, "INSPECTOR", theme_text(s.dark_mode), 11.5)
+                lbl_b(mut v, "检查器", theme_text(s.dark_mode), 11.5)
                 v.rect("insp-sp", ui.Box { w: .Fill, h: .Fixed(1.0) })
                 sec_btn(mut v, s.dark_mode, "insp-close", "»", .ToggleInspector)
             }
-            lbl(mut v, "Paragraph ${s.w_sel + 1} of ${s.writer.paragraphs.len()}", theme_muted(s.dark_mode), 11.0)
-            lbl_b(mut v, "Document", theme_text(s.dark_mode), 12.0)
-            lbl(mut v, "Page: ${s.writer.orientation}  ·  margins ${s.writer.margin_left} pt", theme_muted(s.dark_mode), 11.0)
+            lbl(mut v, "第 ${s.w_sel + 1} 段，共 ${s.writer.paragraphs.len()} 段", theme_muted(s.dark_mode), 11.0)
+            lbl_b(mut v, "文档", theme_text(s.dark_mode), 12.0)
+            lbl(mut v, "页面：${s.writer.orientation}  ·  页边距 ${s.writer.margin_left} pt", theme_muted(s.dark_mode), 11.0)
             v.row("insp-tc", ui.Box { w: .Fill, gap: 5.0, style: insp_row }) { mut v =>
-                tool_btn(mut v, s.dark_mode, "insp-tct", "Track Changes", s.track_changes, .WToggleTrackChanges)
-                sec_btn(mut v, s.dark_mode, "insp-acc", "Accept", .WAcceptRevisions)
-                sec_btn(mut v, s.dark_mode, "insp-rej", "Reject", .WRejectRevisions)
+                tool_btn(mut v, s.dark_mode, "insp-tct", "修订跟踪", s.track_changes, .WToggleTrackChanges)
+                sec_btn(mut v, s.dark_mode, "insp-acc", "接受", .WAcceptRevisions)
+                sec_btn(mut v, s.dark_mode, "insp-rej", "拒绝", .WRejectRevisions)
             }
-                lbl(mut v, "Paragraph ${s.w_sel + 1} of ${s.writer.paragraphs.len()}", theme_muted(s.dark_mode), 11.0)
-                lbl_b(mut v, "Structure", theme_text(s.dark_mode), 12.0)
+                lbl(mut v, "第 ${s.w_sel + 1} 段，共 ${s.writer.paragraphs.len()} 段", theme_muted(s.dark_mode), 11.0)
+                lbl_b(mut v, "结构", theme_text(s.dark_mode), 12.0)
                 let r1 = v.style(st_box(theme_panel(s.dark_mode), 0.0, 0.0, 0.0))
                 v.row("w-row-actions", ui.Box { w: .Fill, gap: 5.0, style: r1 }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "w-up", "↑ Up", .WMoveUp)
-                    sec_btn(mut v, s.dark_mode, "w-dn", "↓ Down", .WMoveDown)
+                    sec_btn(mut v, s.dark_mode, "w-up", "↑ 上移", .WMoveUp)
+                    sec_btn(mut v, s.dark_mode, "w-dn", "↓ 下移", .WMoveDown)
                 }
                 v.row("w-row-actions2", ui.Box { w: .Fill, gap: 5.0, style: r1 }) { mut v =>
-                    prim_btn(mut v, "w-ins", "+ Below", .WInsertBelow)
-                    sec_btn(mut v, s.dark_mode, "w-del", "Delete", .WDelete)
+                    prim_btn(mut v, "w-ins", "+ 下方插入", .WInsertBelow)
+                    sec_btn(mut v, s.dark_mode, "w-del", "删除", .WDelete)
                 }
                 if para_is_table(cur) {
-                    lbl_b(mut v, "Table", theme_text(s.dark_mode), 12.0)
-                    lbl(mut v, "${cur.table.rows} rows × ${cur.table.cols} columns — cell ${s.w_cell + 1}", theme_muted(s.dark_mode), 11.0)
+                    lbl_b(mut v, "表格", theme_text(s.dark_mode), 12.0)
+                    lbl(mut v, "${cur.table.rows} 行 × ${cur.table.cols} 列 — 单元格 ${s.w_cell + 1}", theme_muted(s.dark_mode), 11.0)
                     v.row("w-tbl-r", ui.Box { w: .Fill, gap: 5.0, style: r1 }) { mut v =>
-                        sec_btn(mut v, s.dark_mode, "t-r+", "+ Row", .WTableRows(1))
-                        sec_btn(mut v, s.dark_mode, "t-r-", "- Row", .WTableRows(-1))
+                        sec_btn(mut v, s.dark_mode, "t-r+", "+ 行", .WTableRows(1))
+                        sec_btn(mut v, s.dark_mode, "t-r-", "- 行", .WTableRows(-1))
                     }
                     v.row("w-tbl-c", ui.Box { w: .Fill, gap: 5.0, style: r1 }) { mut v =>
-                        sec_btn(mut v, s.dark_mode, "t-c+", "+ Col", .WTableCols(1))
-                        sec_btn(mut v, s.dark_mode, "t-c-", "- Col", .WTableCols(-1))
+                        sec_btn(mut v, s.dark_mode, "t-c+", "+ 列", .WTableCols(1))
+                        sec_btn(mut v, s.dark_mode, "t-c-", "- 列", .WTableCols(-1))
                     }
                     v.row("w-tbl-h", ui.Box { w: .Fill, gap: 5.0, style: r1 }) { mut v =>
-                        tool_btn(mut v, s.dark_mode, "t-hdr", "Header Row", cur.table.header, .WTableHeader)
-                        sec_btn(mut v, s.dark_mode, "t-del", "Delete Table", .WTableDelete)
+                        tool_btn(mut v, s.dark_mode, "t-hdr", "标题行", cur.table.header, .WTableHeader)
+                        sec_btn(mut v, s.dark_mode, "t-del", "删除表格", .WTableDelete)
                     }
-                    lbl(mut v, "Cells export to Word tables, PDF grids, and Markdown pipes.", theme_muted(s.dark_mode), 10.5)
+                    lbl(mut v, "单元格可导出为 Word 表格、PDF 网格和 Markdown 管道表。", theme_muted(s.dark_mode), 10.5)
                 }
                 if s.styles_open {
-                    lbl_b(mut v, "STYLES", theme_text(s.dark_mode), 12.0)
+                    lbl_b(mut v, "样式", theme_text(s.dark_mode), 12.0)
                     let pane_styles: [str; 8] = ["Normal", "Title", "Subtitle", "Heading 1", "Heading 2", "Heading 3", "Quote", "Code"]
                     for pi in 0..8u64 {
                         style_card(mut v, s, "sp-${pi}", pane_styles[pi].clone(), cur.style == pane_styles[pi])
                     }
                 }
-                lbl_b(mut v, "Text Color", theme_text(s.dark_mode), 12.0)
+                lbl_b(mut v, "文字颜色", theme_text(s.dark_mode), 12.0)
                 let swatches: [str; 6] = ["1E1E28", "B01E2E", "D62839", "2B6CB0", "2F855A", "6B46C1"]
                 let cur_color = if s.w_sel < s.writer.paragraphs.len() { s.writer.paragraphs[s.w_sel].color.clone() } else { "" }
                 let sw_st = v.style(st_box(theme_panel(s.dark_mode), 0.0, 0.0, 0.0))
@@ -461,7 +463,7 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
                         v.button_styled("sw-${si}", "■", sst, .WColor(swatches[si].clone()))
                     }
                 }
-                lbl_b(mut v, "Font", theme_text(s.dark_mode), 12.0)
+                lbl_b(mut v, "字体", theme_text(s.dark_mode), 12.0)
             v.row("w-fonts", ui.Box { w: .Fill, gap: 4.0, style: sw_st }) { mut v =>
                 let fonts: [str; 4] = ["", "Georgia", "Consolas", "Arial"]
                 let flabels: [str; 4] = ["Calibri", "Georgia", "Consolas", "Arial"]
@@ -470,55 +472,55 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
                 }
             }
             v.row("w-indent", ui.Box { w: .Fill, gap: 4.0, style: sw_st }) { mut v =>
-                sec_btn(mut v, s.dark_mode, "ind-", "← Indent", .WIndentStep(-360))
-                sec_btn(mut v, s.dark_mode, "ind+", "Indent →", .WIndentStep(360))
+                sec_btn(mut v, s.dark_mode, "ind-", "← 缩进", .WIndentStep(-360))
+                sec_btn(mut v, s.dark_mode, "ind+", "缩进 →", .WIndentStep(360))
             }
             v.row("w-line", ui.Box { w: .Fill, gap: 4.0, style: sw_st }) { mut v =>
-                sec_btn(mut v, s.dark_mode, "ln-", "Line −", .WLineStep(-1))
-                sec_btn(mut v, s.dark_mode, "ln+", "Line +", .WLineStep(1))
+                sec_btn(mut v, s.dark_mode, "ln-", "行距 −", .WLineStep(-1))
+                sec_btn(mut v, s.dark_mode, "ln+", "行距 +", .WLineStep(1))
             }
-            lbl_b(mut v, "Find & Replace", theme_text(s.dark_mode), 12.0)
+            lbl_b(mut v, "查找与替换", theme_text(s.dark_mode), 12.0)
                 let fst = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let fsid = v.style(fst)
                 let fspec = ui.FieldSpec { style: fsid, font: .Some(fst.font) }
-                lbl_b(mut v, "Header & Footer", theme_text(s.dark_mode), 12.0)
-                v.field("w-hdr-f", "Header text", s.writer.header, fspec, { move t => .WHeaderInput(t) })
-                v.field("w-ftr-f", "Footer text", s.writer.footer, fspec, { move t => .WFooterInput(t) })
-                v.field("w-find-f", "Find text", s.w_find, fspec, { move t => .WFindInput(t) })
-                v.field("w-repl-f", "Replace with", s.w_repl, fspec, { move t => .WReplInput(t) })
+                lbl_b(mut v, "页眉与页脚", theme_text(s.dark_mode), 12.0)
+                v.field("w-hdr-f", "页眉文字", s.writer.header, fspec, { move t => .WHeaderInput(t) })
+                v.field("w-ftr-f", "页脚文字", s.writer.footer, fspec, { move t => .WFooterInput(t) })
+                v.field("w-find-f", "查找文字", s.w_find, fspec, { move t => .WFindInput(t) })
+                v.field("w-repl-f", "替换为", s.w_repl, fspec, { move t => .WReplInput(t) })
                 let matches = writer_find_paragraphs(s.writer, s.w_find).len()
-                let mtxt = if s.w_find.is_empty() { "" } else { "${matches} paragraph(s) match" }
+                let mtxt = if s.w_find.is_empty() { "" } else { "${matches} 个段落匹配" }
                 lbl(mut v, mtxt, theme_muted(s.dark_mode), 10.5)
                 v.row("w-find-btns", ui.Box { w: .Fill, gap: 6.0, style: sw_st }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "w-fnext", "Find Next", .WFindNext)
-                    sec_btn(mut v, s.dark_mode, "w-fone", "Replace", .WReplaceOne)
-                    prim_btn(mut v, "w-fall", "All", .WReplaceAll)
+                    sec_btn(mut v, s.dark_mode, "w-fnext", "查找下一个", .WFindNext)
+                    sec_btn(mut v, s.dark_mode, "w-fone", "替换", .WReplaceOne)
+                    prim_btn(mut v, "w-fall", "全部", .WReplaceAll)
                 }
                 v.space()
-                lbl_b(mut v, "Statistics", theme_text(s.dark_mode), 12.0)
-                lbl(mut v, "Words: ${word_count(s.writer)}", theme_text(s.dark_mode), 12.0)
-                lbl(mut v, "Characters: ${char_count(s.writer)}", theme_text(s.dark_mode), 12.0)
-                lbl(mut v, "Paragraphs: ${s.writer.paragraphs.len()}", theme_text(s.dark_mode), 12.0)
-                lbl(mut v, "Estimated pages: ${s.writer.paragraphs.len() / 28 + 1}", theme_muted(s.dark_mode), 11.0)
+                lbl_b(mut v, "统计", theme_text(s.dark_mode), 12.0)
+                lbl(mut v, "词数：${word_count(s.writer)}", theme_text(s.dark_mode), 12.0)
+                lbl(mut v, "字符数：${char_count(s.writer)}", theme_text(s.dark_mode), 12.0)
+                lbl(mut v, "段落数：${s.writer.paragraphs.len()}", theme_text(s.dark_mode), 12.0)
+                lbl(mut v, "预计页数：${s.writer.paragraphs.len() / 28 + 1}", theme_muted(s.dark_mode), 11.0)
                 v.space()
-                lbl_b(mut v, "Comments", theme_text(s.dark_mode), 12.0)
-                tool_btn(mut v, s.dark_mode, "cm-toggle", if s.comments_open { "Hide Comments" } else { "Show Comments" }, s.comments_open, .WToggleComments)
+                lbl_b(mut v, "批注", theme_text(s.dark_mode), 12.0)
+                tool_btn(mut v, s.dark_mode, "cm-toggle", if s.comments_open { "隐藏批注" } else { "显示批注" }, s.comments_open, .WToggleComments)
                 if s.comments_open {
-                    v.field("w-cmt-f", "Add a comment on this paragraph", s.comment_buf, fspec, { move t => .WCommentInput(t) })
+                    v.field("w-cmt-f", "为本段添加批注", s.comment_buf, fspec, { move t => .WCommentInput(t) })
                     v.row("w-cmt-btns", ui.Box { w: .Fill, gap: 6.0, style: sw_st }) { mut v =>
-                        prim_btn(mut v, "w-cmt-add", "Add Comment", .WCommentAdd)
+                        prim_btn(mut v, "w-cmt-add", "添加批注", .WCommentAdd)
                     }
                     for ci in 0..s.writer.comments.len() {
                         let c = s.writer.comments[ci]
-                        let which = if c.para == s.w_sel { "this paragraph" } else { "¶ ${c.para + 1}" }
+                        let which = if c.para == s.w_sel { "本段" } else { "¶ ${c.para + 1}" }
                         let res_txt = if c.resolved { " · resolved" } else { "" }
                         let head = "${c.author} · ${which}${res_txt}"
                         lbl(mut v, head, theme_muted(s.dark_mode), 10.5)
                         lbl(mut v, c.text, theme_text(s.dark_mode), 11.0)
-                        let res_lbl = if c.resolved { "Reopen" } else { "Resolve" }
+                        let res_lbl = if c.resolved { "重新打开" } else { "解决" }
                         v.row("w-cmt-row-${ci}", ui.Box { w: .Fill, gap: 4.0, style: sw_st }) { mut v =>
                             sec_btn(mut v, s.dark_mode, "cm-res-${ci}", res_lbl, .WCommentResolve(ci))
-                            sec_btn(mut v, s.dark_mode, "cm-del-${ci}", "Delete", .WCommentDelete(ci))
+                            sec_btn(mut v, s.dark_mode, "cm-del-${ci}", "删除", .WCommentDelete(ci))
                         }
                     }
                 }
@@ -526,7 +528,7 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
         } else {
             v.col("w-insp-min", ui.Box { w: .Fixed(34.0), h: .Fill, gap: 8.0, style: insp_st }) { mut v =>
                 sec_btn(mut v, s.dark_mode, "insp-open", "«", .ToggleInspector)
-                lbl(mut v, "Inspector", theme_muted(s.dark_mode), 10.5)
+                lbl(mut v, "检查器", theme_muted(s.dark_mode), 10.5)
             }
         }
     }

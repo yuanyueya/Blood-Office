@@ -277,7 +277,7 @@ pub struct State {
     pub whatif_buf: str = ""
     pub rule_op: str = "gt"
     pub rule_color: str = "D62839"
-    pub status: str = "Welcome to Blood Office — native Writer, Calc, and Slides in Blood."
+    pub status: str = "欢迎使用 Blood Office — 用 Blood 编写的原生文档、表格与演示。"
     pub presenting: bool = false
     /// True while running the offscreen `--headless-render` smoke capture.
     pub headless: bool = false

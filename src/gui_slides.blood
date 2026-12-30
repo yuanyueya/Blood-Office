@@ -43,7 +43,7 @@ fn draw_slide_static_content(mut v: ui.View<Msg>, sl: Slide, size: str, scale: f
                 _ => 30.0 * scale
             }
             let tcol = if sl.layout == "title_content" && sl.bg == "FFFFFF" { parse_hex_color(sl.accent) } else { fg }
-            text_box_w(mut v, "st-title", if sl.title.is_empty() { "Untitled" } else { sl.title }, tsize, tcol, true)
+            text_box_w(mut v, "st-title", if sl.title.is_empty() { "未命名" } else { sl.title }, tsize, tcol, true)
             if sl.layout != "section" && sl.layout != "quote" {
                 let bar_st = v.style(st_box(parse_hex_color(sl.accent), 0.0, 0.0, 2.0))
                 v.rect("st-bar", ui.Box { w: .Fixed(110.0 * scale), h: .Fixed(5.0 * scale), style: bar_st })
@@ -140,7 +140,7 @@ fn draw_slide_thumbnails(mut v: ui.View<Msg>, s: State) {
                     let fg = slide_fg_u32(sl, s.dark_mode)
                     lbl_b(mut v, "${i + 1}", parse_hex_color(sl.accent), 11.0)
                     let short = sl.title
-                    text_box_w(mut v, "tt", if short.is_empty() { "Untitled slide" } else { short }, 12.0, fg, true)
+                    text_box_w(mut v, "tt", if short.is_empty() { "未命名幻灯片" } else { short }, 12.0, fg, true)
                     let bar = v.style(st_box(parse_hex_color(sl.accent), 0.0, 0.0, 1.0))
                     v.rect("tb-${i}", ui.Box { w: .Fixed(44.0), h: .Fixed(3.0), style: bar })
                     let blines = body_bullets(sl.body)
@@ -167,7 +167,7 @@ fn draw_slide_editor(mut v: ui.View<Msg>, s: State) {
         if sl.layout != "blank" {
             let centered = sl.layout == "title" || sl.layout == "section" || sl.layout == "quote"
             let tsz: f32 = (if sl.layout == "title" { 40.0 } else if sl.layout == "section" { 36.0 } else { 30.0 }) * zs
-            slide_input_field(mut v, "sl-title-f", "Slide title", sl.title, tsz, if sl.layout == "title_content" { parse_hex_color(sl.accent) } else { fg }, true, bg_rgb, centered, { move t => .STitleInput(t) })
+            slide_input_field(mut v, "sl-title-f", "幻灯片标题", sl.title, tsz, if sl.layout == "title_content" { parse_hex_color(sl.accent) } else { fg }, true, bg_rgb, centered, { move t => .STitleInput(t) })
             if sl.layout != "quote" {
                 let bar_st = v.style(st_box(parse_hex_color(sl.accent), 0.0, 0.0, 2.0))
                 v.rect("sl-bar", ui.Box { w: .Fixed(110.0), h: .Fixed(4.0), style: bar_st })
@@ -176,14 +176,14 @@ fn draw_slide_editor(mut v: ui.View<Msg>, s: State) {
             if sl.layout == "two_col" {
                 v.row("sl-two", ui.Box { w: .Fill, h: .Fill, gap: 18.0 }) { mut v =>
                     v.col("sl-two-l", ui.Box { w: .Fill, h: .Fill, gap: 6.0 }) { mut v =>
-                        lbl_b(mut v, "LEFT COLUMN", muted, 10.0 * zs)
+                        lbl_b(mut v, "左栏", muted, 10.0 * zs)
                         let lines = sl.body.split("\n")
                         let count = if lines.is_empty() { 0u64 } else { lines.len() }
                         for bi in 0..count {
                             let val = lines[bi].clone()
                             v.row_ix(bi, ui.Box { w: .Fill, gap: 6.0, align: .Center }) { mut v =>
                                 lbl(mut v, "•", parse_hex_color(sl.accent), 18.0 * zs)
-                                slide_input_field(mut v, "sl-body-f-${bi}", "Bullet", val, 17.0 * zs, fg, false, bg_rgb, false, { move t => .SBodyLineInput(bi, t) })
+                                slide_input_field(mut v, "sl-body-f-${bi}", "要点", val, 17.0 * zs, fg, false, bg_rgb, false, { move t => .SBodyLineInput(bi, t) })
                                 let del = v.style(ui.Style { bg: .Some(ucol(bg_rgb)), color: .Some(ucol(muted)), font: ui.Font.sized(13.0 * zs, ui.FACE_BOLD), pad: ui.Insets.xy(6.0, 3.0), radius: 5.0, hover_bg: .Some(ucol(0xE8B4B4u32)) })
                                 v.button_styled("sl-del-${bi}", "×", del, .SDeleteBodyLine(bi))
                             }
@@ -191,13 +191,13 @@ fn draw_slide_editor(mut v: ui.View<Msg>, s: State) {
                         sec_btn(mut v, s.dark_mode, "sl-add-bullet", "+ Add Bullet", .SAddBodyLine)
                     }
                     v.col("sl-two-r", ui.Box { w: .Fill, h: .Fill, gap: 6.0 }) { mut v =>
-                        lbl_b(mut v, "RIGHT COLUMN", muted, 10.0 * zs)
+                        lbl_b(mut v, "右栏", muted, 10.0 * zs)
                         slide_input_field(mut v, "sl-sub-f", "Bullets, one per line", sl.subtitle, 17.0 * zs, fg, false, bg_rgb, false, { move t => .SSubtitleInput(t) })
                     }
                 }
             } else if show_body {
                 if sl.layout == "title" || sl.layout == "section" || !sl.subtitle.is_empty() {
-                    slide_input_field(mut v, "sl-sub-f", "Subtitle", sl.subtitle, 19.0 * zs, muted, false, bg_rgb, centered, { move t => .SSubtitleInput(t) })
+                    slide_input_field(mut v, "sl-sub-f", "副标题", sl.subtitle, 19.0 * zs, muted, false, bg_rgb, centered, { move t => .SSubtitleInput(t) })
                 }
                 let lines = sl.body.split("\n")
                 let count = if lines.is_empty() { 0u64 } else { lines.len() }
@@ -208,7 +208,7 @@ fn draw_slide_editor(mut v: ui.View<Msg>, s: State) {
                             let val = lines[bi].clone()
                             v.row_ix(bi, ui.Box { w: .Fill, gap: 8.0, align: .Center }) { mut v =>
                                 if sl.layout != "quote" { lbl(mut v, "•", parse_hex_color(sl.accent), 20.0) }
-                                slide_input_field(mut v, "sl-body-f-${bi}", "Bullet", val, (if sl.layout == "quote" { 24.0 } else { 19.0 }) * zs, fg, false, bg_rgb, sl.layout == "quote", { move t => .SBodyLineInput(bi, t) })
+                                slide_input_field(mut v, "sl-body-f-${bi}", "要点", val, (if sl.layout == "quote" { 24.0 } else { 19.0 }) * zs, fg, false, bg_rgb, sl.layout == "quote", { move t => .SBodyLineInput(bi, t) })
                                 if sl.layout != "quote" {
                                     let del = v.style(ui.Style { bg: .Some(ucol(bg_rgb)), color: .Some(ucol(muted)), font: ui.Font.sized(13.0 * zs, ui.FACE_BOLD), pad: ui.Insets.xy(6.0, 3.0), radius: 5.0, hover_bg: .Some(ucol(0xE8B4B4u32)) })
                                     v.button_styled("sl-del-${bi}", "×", del, .SDeleteBodyLine(bi))
@@ -232,126 +232,127 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
     let tabstrip = v.style(st_box(theme_ribbon(s.dark_mode), 0.0, 0.0, 0.0))
     v.row("s-tabs", ui.Box { w: .Fill, h: .Fixed(30.0), gap: 4.0, align: .Center, style: tabstrip }) { mut v =>
         let tabs: [str; 11] = ["File", "Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View"]
+        let labels: [str; 11] = ["文件", "开始", "插入", "绘图", "设计", "切换", "动画", "放映", "录制", "审阅", "视图"]
         for i in 0..11u64 {
-            tool_btn(mut v, s.dark_mode, "st-${i}", tabs[i].clone(), s.slide_tab == tabs[i], .SlideTab(tabs[i].clone()))
+            tool_btn(mut v, s.dark_mode, "st-${i}", labels[i].clone(), s.slide_tab == tabs[i], .SlideTab(tabs[i].clone()))
         }
     }
     let rb = v.style(st_box(theme_ribbon(s.dark_mode), 10.0, 6.0, 0.0))
     v.row("s-ribbon", ui.Box { w: .Fill, h: .Fixed(48.0), gap: 5.0, align: .Center, style: rb }) { mut v =>
         let sl = if s.slides.active < s.slides.slides.len() { s.slides.slides[s.slides.active].clone() } else { Slide {} }
         if s.slide_tab == "File" {
-            prim_btn(mut v, "sf-new", "+ New", .OpenModal("new"))
-            sec_btn(mut v, s.dark_mode, "sf-open", "Open", .OpenDialog)
-            sec_btn(mut v, s.dark_mode, "sf-save", "Save", .Save)
-            sec_btn(mut v, s.dark_mode, "sf-saveas", "Save As", .SaveAs)
-            prim_btn(mut v, "sf-export", "Export PPTX", .ExportPrimary)
+            prim_btn(mut v, "sf-new", "+ 新建", .OpenModal("new"))
+            sec_btn(mut v, s.dark_mode, "sf-open", "打开", .OpenDialog)
+            sec_btn(mut v, s.dark_mode, "sf-save", "保存", .Save)
+            sec_btn(mut v, s.dark_mode, "sf-saveas", "另存为", .SaveAs)
+            prim_btn(mut v, "sf-export", "导出 PPTX", .ExportPrimary)
             lbl(mut v, "Blood Office ${app_version()}", theme_muted(s.dark_mode), 11.0)
         } else if s.slide_tab == "Transitions" {
             let tnames: [str; 14] = ["none", "morph", "fade", "push", "wipe", "split", "reveal", "cut", "randomBars", "shape", "uncover", "cover", "flash", "fallOver"]
-            let tlabels: [str; 14] = ["None", "Morph", "Fade", "Push", "Wipe", "Split", "Reveal", "Cut", "Random Bars", "Shape", "Uncover", "Cover", "Flash", "Fall Over"]
+            let tlabels: [str; 14] = ["无", "平滑", "淡入", "推进", "擦除", "分割", "揭开", "剪切", "随机线条", "形状", "显露", "覆盖", "闪现", "翻转"]
             let cur_t = slide_transition_active(sl)
             for ti in 0..14u64 {
                 tool_btn(mut v, s.dark_mode, "tr-${ti}", tlabels[ti].clone(), cur_t == tnames[ti], .SlideTransition(tnames[ti].clone()))
             }
             vsep(mut v, s.dark_mode, "trvs1")
-            sec_btn(mut v, s.dark_mode, "tr-d-", "Dur −", .SlideTransDurStep(-1))
+            sec_btn(mut v, s.dark_mode, "tr-d-", "时长 −", .SlideTransDurStep(-1))
             lbl(mut v, "${format_decimal(sl.trans_dur, 2, false)}s", theme_muted(s.dark_mode), 11.0)
-            sec_btn(mut v, s.dark_mode, "tr-d+", "Dur +", .SlideTransDurStep(1))
+            sec_btn(mut v, s.dark_mode, "tr-d+", "时长 +", .SlideTransDurStep(1))
             vsep(mut v, s.dark_mode, "trvs2")
-            tool_btn(mut v, s.dark_mode, "tr-click", "On Click", sl.trans_advance == "click", .SlideTransAdvance("click"))
-            tool_btn(mut v, s.dark_mode, "tr-after", "After", sl.trans_advance == "after", .SlideTransAdvance("after"))
+            tool_btn(mut v, s.dark_mode, "tr-click", "单击时", sl.trans_advance == "click", .SlideTransAdvance("click"))
+            tool_btn(mut v, s.dark_mode, "tr-after", "之后", sl.trans_advance == "after", .SlideTransAdvance("after"))
             sec_btn(mut v, s.dark_mode, "tr-a-", "−", .SlideTransAfterStep(-1))
             lbl(mut v, "${format_decimal(sl.trans_after, 1, false)}s", theme_muted(s.dark_mode), 11.0)
             sec_btn(mut v, s.dark_mode, "tr-a+", "+", .SlideTransAfterStep(1))
-            prim_btn(mut v, "tr-all", "Apply To All", .SlideTransApplyAll)
+            prim_btn(mut v, "tr-all", "应用到全部", .SlideTransApplyAll)
         } else if s.slide_tab == "Animations" {
             let anames: [str; 9] = ["none", "appear", "fade", "flyIn", "floatIn", "growShrink", "blinds", "checkerboard", "disappear"]
-            let alabels: [str; 9] = ["None", "Appear", "Fade", "Fly In", "Float In", "Grow/Shrink", "Blinds", "Checkerboard", "Disappear"]
+            let alabels: [str; 9] = ["无", "出现", "淡入", "飞入", "浮入", "放大/缩小", "百叶窗", "棋盘", "消失"]
             let cur_a = slide_anim_active(sl)
             for ai in 0..9u64 {
                 tool_btn(mut v, s.dark_mode, "an-${ai}", alabels[ai].clone(), cur_a == anames[ai], .SlideAnim(anames[ai].clone()))
             }
             vsep(mut v, s.dark_mode, "anvs1")
-            tool_btn(mut v, s.dark_mode, "an-click", "On Click", sl.anim_start == "on_click", .SlideAnimStart("on_click"))
-            tool_btn(mut v, s.dark_mode, "an-with", "With Previous", sl.anim_start == "with_previous", .SlideAnimStart("with_previous"))
-            tool_btn(mut v, s.dark_mode, "an-after", "After Previous", sl.anim_start == "after_previous", .SlideAnimStart("after_previous"))
+            tool_btn(mut v, s.dark_mode, "an-click", "单击时", sl.anim_start == "on_click", .SlideAnimStart("on_click"))
+            tool_btn(mut v, s.dark_mode, "an-with", "与上一动画同时", sl.anim_start == "with_previous", .SlideAnimStart("with_previous"))
+            tool_btn(mut v, s.dark_mode, "an-after", "上一动画之后", sl.anim_start == "after_previous", .SlideAnimStart("after_previous"))
             vsep(mut v, s.dark_mode, "anvs2")
-            sec_btn(mut v, s.dark_mode, "an-d-", "Dur −", .SlideAnimDurStep(-1))
+            sec_btn(mut v, s.dark_mode, "an-d-", "时长 −", .SlideAnimDurStep(-1))
             lbl(mut v, "${format_decimal(sl.anim_dur, 2, false)}s", theme_muted(s.dark_mode), 11.0)
-            sec_btn(mut v, s.dark_mode, "an-d+", "Dur +", .SlideAnimDurStep(1))
-            sec_btn(mut v, s.dark_mode, "an-l-", "Delay −", .SlideAnimDelayStep(-1))
+            sec_btn(mut v, s.dark_mode, "an-d+", "时长 +", .SlideAnimDurStep(1))
+            sec_btn(mut v, s.dark_mode, "an-l-", "延迟 −", .SlideAnimDelayStep(-1))
             lbl(mut v, "${format_decimal(sl.anim_delay, 2, false)}s", theme_muted(s.dark_mode), 11.0)
-            sec_btn(mut v, s.dark_mode, "an-l+", "Delay +", .SlideAnimDelayStep(1))
-            prim_btn(mut v, "an-all", "Apply To All", .SlideAnimApplyAll)
+            sec_btn(mut v, s.dark_mode, "an-l+", "延迟 +", .SlideAnimDelayStep(1))
+            prim_btn(mut v, "an-all", "应用到全部", .SlideAnimApplyAll)
             lbl(mut v, if s.shape_sel.len() > 0 { "Target: ${s.shape_sel.len()} selected shape(s)" } else { "Target: slide title" }, theme_muted(s.dark_mode), 11.0)
         } else if s.slide_tab == "Draw" {
             let pens: [str; 5] = ["black", "red", "blue", "marker", "yellow"]
-            let plabels: [str; 5] = ["Pen", "Red Pen", "Blue Pen", "Marker", "Yellow Highlighter"]
+            let plabels: [str; 5] = ["钢笔", "红笔", "蓝笔", "记号笔", "黄色荧光笔"]
             for pi in 0..5u64 {
                 tool_btn(mut v, s.dark_mode, "pen-${pi}", plabels[pi].clone(), s.slide_pen == pens[pi], .SlidePen(pens[pi].clone()))
             }
             vsep(mut v, s.dark_mode, "pdvs1")
-            tool_btn(mut v, s.dark_mode, "draw-on", "Draw", s.slide_draw, .SlideDrawToggle)
-            sec_btn(mut v, s.dark_mode, "draw-clear", "Clear All", .SlideInkClear)
-            lbl(mut v, if s.slide_draw { "Drawing mode is on — freehand ink is not persisted to PPTX in this build." } else { "Pick a pen and toggle Draw to sketch on the slide." }, theme_muted(s.dark_mode), 11.0)
+            tool_btn(mut v, s.dark_mode, "draw-on", "绘图", s.slide_draw, .SlideDrawToggle)
+            sec_btn(mut v, s.dark_mode, "draw-clear", "全部清除", .SlideInkClear)
+            lbl(mut v, if s.slide_draw { "绘图模式已开启——本版本手绘墨迹不会保存到 PPTX。" } else { "选择一支笔并开启绘图，在幻灯片上涂画。" }, theme_muted(s.dark_mode), 11.0)
         } else if s.slide_tab == "Record" {
-            prim_btn(mut v, "rec-start", "From Beginning", .SlideShowFromStart)
-            prim_btn(mut v, "rec-cur", "From Current Slide", .PresentToggle)
-            sec_btn(mut v, s.dark_mode, "rec-clear", "Clear Recording", .SlideClearRecording)
-            lbl(mut v, if s.slide_recording.is_empty() { "No recording yet." } else { s.slide_recording.clone() }, theme_muted(s.dark_mode), 11.0)
+            prim_btn(mut v, "rec-start", "从头开始", .SlideShowFromStart)
+            prim_btn(mut v, "rec-cur", "从当前幻灯片开始", .PresentToggle)
+            sec_btn(mut v, s.dark_mode, "rec-clear", "清除录制", .SlideClearRecording)
+            lbl(mut v, if s.slide_recording.is_empty() { "暂无录制。" } else { s.slide_recording.clone() }, theme_muted(s.dark_mode), 11.0)
         } else if s.slide_tab == "Review" {
-            tool_btn(mut v, s.dark_mode, "rv-notes", "Notes Pane", s.notes_open, .SlideToggleNotes)
-            tool_btn(mut v, s.dark_mode, "rv-hide", "Hide Slide", sl.hidden, .SlideHideToggle)
-            lbl(mut v, "Speaker notes stay with the slide and round-trip through .pptx.", theme_muted(s.dark_mode), 11.0)
+            tool_btn(mut v, s.dark_mode, "rv-notes", "备注窗格", s.notes_open, .SlideToggleNotes)
+            tool_btn(mut v, s.dark_mode, "rv-hide", "隐藏幻灯片", sl.hidden, .SlideHideToggle)
+            lbl(mut v, "演讲者备注随幻灯片保存，并可通过 .pptx 往返。", theme_muted(s.dark_mode), 11.0)
         } else if s.slide_tab == "View" {
-            tool_btn(mut v, s.dark_mode, "vw-normal", "Normal", s.slide_view == "normal", .SlideViewMode("normal"))
-            tool_btn(mut v, s.dark_mode, "vw-sorter", "Slide Sorter", s.slide_view == "sorter", .SlideViewMode("sorter"))
-            tool_btn(mut v, s.dark_mode, "vw-outline", "Outline View", s.slide_view == "outline", .SlideViewMode("outline"))
+            tool_btn(mut v, s.dark_mode, "vw-normal", "普通", s.slide_view == "normal", .SlideViewMode("normal"))
+            tool_btn(mut v, s.dark_mode, "vw-sorter", "幻灯片浏览", s.slide_view == "sorter", .SlideViewMode("sorter"))
+            tool_btn(mut v, s.dark_mode, "vw-outline", "大纲视图", s.slide_view == "outline", .SlideViewMode("outline"))
             vsep(mut v, s.dark_mode, "vwvs1")
-            tool_btn(mut v, s.dark_mode, "vw-rail", "Thumbnails", s.sidebar_open, .ToggleSidebar)
+            tool_btn(mut v, s.dark_mode, "vw-rail", "缩略图", s.sidebar_open, .ToggleSidebar)
             sec_btn(mut v, s.dark_mode, "vw-100", "100%", .ZoomReset)
-            sec_btn(mut v, s.dark_mode, "vw-fitw", "Fit W", .ZoomFitWidth(v.vp().w.to_u64()))
-            sec_btn(mut v, s.dark_mode, "vw-fitp", "Fit Page", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
+            sec_btn(mut v, s.dark_mode, "vw-fitw", "适宽", .ZoomFitWidth(v.vp().w.to_u64()))
+            sec_btn(mut v, s.dark_mode, "vw-fitp", "适页", .ZoomFitPage(v.vp().w.to_u64(), v.vp().h.to_u64()))
         } else if s.slide_tab == "Design" {
             for i in 0..8u64 {
-                tool_btn(mut v, s.dark_mode, "sd-th-${i}", "Theme ${i + 1}", false, .SlideThemePreset(i))
+                tool_btn(mut v, s.dark_mode, "sd-th-${i}", "主题 ${i + 1}", false, .SlideThemePreset(i))
             }
             vsep(mut v, s.dark_mode, "sdvs1")
-            tool_btn(mut v, s.dark_mode, "sd-169", "16:9 Widescreen", s.slides.size == "16:9", .SlideSetSize("16:9"))
-            tool_btn(mut v, s.dark_mode, "sd-43", "4:3 Standard", s.slides.size == "4:3", .SlideSetSize("4:3"))
+            tool_btn(mut v, s.dark_mode, "sd-169", "16:9 宽屏", s.slides.size == "16:9", .SlideSetSize("16:9"))
+            tool_btn(mut v, s.dark_mode, "sd-43", "4:3 标准", s.slides.size == "4:3", .SlideSetSize("4:3"))
         } else if s.slide_tab == "Slide Show" {
-            prim_btn(mut v, "s-play-start", "▶ From Start", .SlideShowFromStart)
-            prim_btn(mut v, "s-play-cur", "▶ From Current Slide", .PresentToggle)
-            tool_btn(mut v, s.dark_mode, "s-hide2", "Hide Slide", sl.hidden, .SlideHideToggle)
-            lbl(mut v, "Arrow keys navigate, Esc leaves the show.", theme_muted(s.dark_mode), 11.0)
+            prim_btn(mut v, "s-play-start", "▶ 从头放映", .SlideShowFromStart)
+            prim_btn(mut v, "s-play-cur", "▶ 从当前页放映", .PresentToggle)
+            tool_btn(mut v, s.dark_mode, "s-hide2", "隐藏幻灯片", sl.hidden, .SlideHideToggle)
+            lbl(mut v, "方向键翻页，Esc 退出放映。", theme_muted(s.dark_mode), 11.0)
         } else if s.slide_tab == "Insert" {
-            tool_btn(mut v, s.dark_mode, "si-tc", "Title+Body", false, .SlideInsertLayout("title_content"))
-            tool_btn(mut v, s.dark_mode, "si-t", "Title Slide", false, .SlideInsertLayout("title"))
-            tool_btn(mut v, s.dark_mode, "si-2c", "Two Col", false, .SlideInsertLayout("two_col"))
-            tool_btn(mut v, s.dark_mode, "si-sec", "Section", false, .SlideInsertLayout("section"))
-            tool_btn(mut v, s.dark_mode, "si-q", "Quote", false, .SlideInsertLayout("quote"))
-            tool_btn(mut v, s.dark_mode, "si-bl", "Blank", false, .SlideInsertLayout("blank"))
+            tool_btn(mut v, s.dark_mode, "si-tc", "标题+正文", false, .SlideInsertLayout("title_content"))
+            tool_btn(mut v, s.dark_mode, "si-t", "标题幻灯片", false, .SlideInsertLayout("title"))
+            tool_btn(mut v, s.dark_mode, "si-2c", "两栏", false, .SlideInsertLayout("two_col"))
+            tool_btn(mut v, s.dark_mode, "si-sec", "节标题", false, .SlideInsertLayout("section"))
+            tool_btn(mut v, s.dark_mode, "si-q", "引言", false, .SlideInsertLayout("quote"))
+            tool_btn(mut v, s.dark_mode, "si-bl", "空白", false, .SlideInsertLayout("blank"))
             vsep(mut v, s.dark_mode, "sivs1")
-            sec_btn(mut v, s.dark_mode, "si-textbox", "Text Box", .ShapeAddText)
-            sec_btn(mut v, s.dark_mode, "si-picture", "Pictures", .ShapeAddPicture)
-            sec_btn(mut v, s.dark_mode, "si-table", "Table", .ShapeAddTable)
+            sec_btn(mut v, s.dark_mode, "si-textbox", "文本框", .ShapeAddText)
+            sec_btn(mut v, s.dark_mode, "si-picture", "图片", .ShapeAddPicture)
+            sec_btn(mut v, s.dark_mode, "si-table", "表格", .ShapeAddTable)
         } else {
-        lbl_b(mut v, "+ Insert:", theme_muted(s.dark_mode), 11.5)
-        tool_btn(mut v, s.dark_mode, "s-new-tc", "Title+Body", false, .SlideInsertLayout("title_content"))
-        tool_btn(mut v, s.dark_mode, "s-new-t", "Title Slide", false, .SlideInsertLayout("title"))
-        tool_btn(mut v, s.dark_mode, "s-new-2c", "Two Col", false, .SlideInsertLayout("two_col"))
-        tool_btn(mut v, s.dark_mode, "s-new-sec", "Section", false, .SlideInsertLayout("section"))
-        tool_btn(mut v, s.dark_mode, "s-new-q", "Quote", false, .SlideInsertLayout("quote"))
-        tool_btn(mut v, s.dark_mode, "s-new-bl", "Blank", false, .SlideInsertLayout("blank"))
+        lbl_b(mut v, "+ 插入：", theme_muted(s.dark_mode), 11.5)
+        tool_btn(mut v, s.dark_mode, "s-new-tc", "标题+正文", false, .SlideInsertLayout("title_content"))
+        tool_btn(mut v, s.dark_mode, "s-new-t", "标题幻灯片", false, .SlideInsertLayout("title"))
+        tool_btn(mut v, s.dark_mode, "s-new-2c", "两栏", false, .SlideInsertLayout("two_col"))
+        tool_btn(mut v, s.dark_mode, "s-new-sec", "节标题", false, .SlideInsertLayout("section"))
+        tool_btn(mut v, s.dark_mode, "s-new-q", "引言", false, .SlideInsertLayout("quote"))
+        tool_btn(mut v, s.dark_mode, "s-new-bl", "空白", false, .SlideInsertLayout("blank"))
         vsep(mut v, s.dark_mode, "sv1")
-        tool_btn(mut v, s.dark_mode, "s-dup", "Duplicate", false, .SlideDuplicate)
-        sec_btn(mut v, s.dark_mode, "s-prev-m", "◀ Move", .SlideMove(true))
-        sec_btn(mut v, s.dark_mode, "s-next-m", "Move ▶", .SlideMove(false))
-        sec_btn(mut v, s.dark_mode, "s-del", "Delete", .SlideDelete)
-        sec_btn(mut v, s.dark_mode, "s-add-end", "Add at End", .SlideAddEnd)
+        tool_btn(mut v, s.dark_mode, "s-dup", "复制", false, .SlideDuplicate)
+        sec_btn(mut v, s.dark_mode, "s-prev-m", "◀ 前移", .SlideMove(true))
+        sec_btn(mut v, s.dark_mode, "s-next-m", "后移 ▶", .SlideMove(false))
+        sec_btn(mut v, s.dark_mode, "s-del", "删除", .SlideDelete)
+        sec_btn(mut v, s.dark_mode, "s-add-end", "在末尾添加", .SlideAddEnd)
         vsep(mut v, s.dark_mode, "sv2")
-        prim_btn(mut v, "s-present", "▶ Present", .PresentToggle)
-        prim_btn(mut v, "s-export", "Export PPTX", .ExportPrimary)
+        prim_btn(mut v, "s-present", "▶ 放映", .PresentToggle)
+        prim_btn(mut v, "s-export", "导出 PPTX", .ExportPrimary)
         }
     }
     let body_bg = v.style(st_box(theme_bg(s.dark_mode), 0.0, 0.0, 0.0))
@@ -361,7 +362,7 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
         let mid_bg = v.style(st_box(theme_bg(s.dark_mode), 18.0, 14.0, 0.0))
         v.col("s-center", ui.Box { w: .Fill, h: .Fill, gap: 10.0, style: mid_bg }) { mut v =>
             let sl = s.slides.slides[s.slides.active]
-            lbl(mut v, "Slide ${s.slides.active + 1} of ${s.slides.slides.len()}  •  ${sl.layout}  •  ${s.slides.size}  •  ${s.slides.theme}", theme_muted(s.dark_mode), 12.0)
+            lbl(mut v, "第 ${s.slides.active + 1} 张，共 ${s.slides.slides.len()} 张  •  ${sl.layout}  •  ${s.slides.size}  •  ${s.slides.theme}", theme_muted(s.dark_mode), 12.0)
             if s.slide_view == "sorter" {
                 let sc = v.style(st_box(theme_bg(s.dark_mode), 0.0, 0.0, 0.0))
                 v.scroll("s-sorter", ui.Box { w: .Fill, h: .Fill, gap: 12.0, style: sc }) { mut v =>
@@ -378,7 +379,7 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
                         v.row("s-sorter-card-${i}", ui.Box { w: .Fill, h: .Fixed(96.0), gap: 10.0, align: .Center, style: card }) { mut v =>
                             v.on_click(.SlideSelect(i))
                             lbl_b(mut v, "${i + 1}", parse_hex_color(sli.accent), 12.0)
-                            text_box_w(mut v, "st-title", if sli.title.is_empty() { "Untitled slide" } else { sli.title }, 15.0, slide_fg_u32(sli, s.dark_mode), true)
+                            text_box_w(mut v, "st-title", if sli.title.is_empty() { "未命名幻灯片" } else { sli.title }, 15.0, slide_fg_u32(sli, s.dark_mode), true)
                             lbl(mut v, "${sli.layout}  ·  ${slide_transition_active(sli)}  ·  ${slide_anim_active(sli)}", slide_muted_u32(sli, s.dark_mode), 11.0)
                         }
                     }
@@ -411,11 +412,11 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
             if s.notes_open {
                 let notes_st = v.style(st_box(theme_panel(s.dark_mode), 10.0, 6.0, 6.0))
                 v.row("s-notes-row", ui.Box { w: .Fill, h: .Fixed(44.0), gap: 8.0, align: .Center, style: notes_st }) { mut v =>
-                    lbl_b(mut v, "Speaker Notes:", theme_text(s.dark_mode), 12.0)
+                    lbl_b(mut v, "演讲者备注：", theme_text(s.dark_mode), 12.0)
                     let nfst = st_field(s.dark_mode, 0x16171Fu32, 0xF3F4F8u32)
                     let nfsid = v.style(nfst)
                     let nspec = ui.FieldSpec { style: nfsid, font: .Some(nfst.font) }
-                    v.field("s-notes-f", "Notes for presenter…", sl.notes, nspec, { move t => .SNotesInput(t) })
+                    v.field("s-notes-f", "给演讲者的备注…", sl.notes, nspec, { move t => .SNotesInput(t) })
                 }
             }
             }
@@ -423,20 +424,20 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
 
         let insp = v.style(st_box(theme_panel(s.dark_mode), 12.0, 12.0, 0.0))
         v.col("s-insp", ui.Box { w: .Fixed(224.0), h: .Fill, gap: 8.0, style: insp }) { mut v =>
-            lbl_b(mut v, "DESIGN & THEME", theme_text(s.dark_mode), 11.5)
-            let tnames: [str; 8] = ["Office", "Indigo", "Forest", "Graphite", "Ember", "Cream", "Rose", "Midnight"]
+            lbl_b(mut v, "设计与主题", theme_text(s.dark_mode), 11.5)
+            let tnames: [str; 8] = ["办公", "靛蓝", "森林", "石墨", "余烬", "奶油", "玫瑰", "午夜"]
             for pi in 0..8u64 {
                 sec_btn(mut v, s.dark_mode, "theme-${pi}", tnames[pi].clone(), .SlideThemePreset(pi))
             }
-            lbl_b(mut v, "Current Slide Layout", theme_text(s.dark_mode), 12.0)
+            lbl_b(mut v, "当前幻灯片版式", theme_text(s.dark_mode), 12.0)
             let sl_cur = s.slides.slides[s.slides.active]
             let lnames: [str; 6] = ["title_content", "title", "two_col", "section", "quote", "blank"]
-            let llabels: [str; 6] = ["Title + Content", "Title Slide", "Two Column", "Section", "Quote", "Blank"]
+            let llabels: [str; 6] = ["标题+内容", "标题幻灯片", "两栏", "节标题", "引言", "空白"]
             for li in 0..6u64 {
                 tool_btn(mut v, s.dark_mode, "lay-${li}", llabels[li].clone(), sl_cur.layout == lnames[li], .SlideSetLayout(lnames[li].clone()))
             }
             v.space()
-            lbl_b(mut v, "SHAPES", theme_text(s.dark_mode), 11.5)
+            lbl_b(mut v, "形状", theme_text(s.dark_mode), 11.5)
             let sl_shapes = slide_shapes(s.slides.slides[s.slides.active].clone(), s.slides.size.clone())
             let srow = v.style(st_box(theme_panel(s.dark_mode), 0.0, 0.0, 0.0))
             for si in 0..sl_shapes.len() {
@@ -446,42 +447,42 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
             }
             if sl_shapes.len() > 0 {
                 v.row("shp-z", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-fwd", "Forward", .ShapeZOrder("forward"))
-                    sec_btn(mut v, s.dark_mode, "shp-bwd", "Back", .ShapeZOrder("backward"))
+                    sec_btn(mut v, s.dark_mode, "shp-fwd", "前移一层", .ShapeZOrder("forward"))
+                    sec_btn(mut v, s.dark_mode, "shp-bwd", "后移一层", .ShapeZOrder("backward"))
                 }
                 v.row("shp-z2", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-front", "To Front", .ShapeZOrder("front"))
-                    sec_btn(mut v, s.dark_mode, "shp-back", "To Back", .ShapeZOrder("back"))
+                    sec_btn(mut v, s.dark_mode, "shp-front", "置于顶层", .ShapeZOrder("front"))
+                    sec_btn(mut v, s.dark_mode, "shp-back", "置于底层", .ShapeZOrder("back"))
                 }
                 v.row("shp-al", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-al-l", "Align L", .ShapeAlign("left"))
-                    sec_btn(mut v, s.dark_mode, "shp-al-c", "Ctr", .ShapeAlign("center"))
+                    sec_btn(mut v, s.dark_mode, "shp-al-l", "左对齐", .ShapeAlign("left"))
+                    sec_btn(mut v, s.dark_mode, "shp-al-c", "居中", .ShapeAlign("center"))
                     sec_btn(mut v, s.dark_mode, "shp-al-r", "R", .ShapeAlign("right"))
                 }
                 v.row("shp-al2", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
                     sec_btn(mut v, s.dark_mode, "shp-al-t", "Top", .ShapeAlign("top"))
-                    sec_btn(mut v, s.dark_mode, "shp-al-m", "Mid", .ShapeAlign("middle"))
-                    sec_btn(mut v, s.dark_mode, "shp-al-b", "Bot", .ShapeAlign("bottom"))
+                    sec_btn(mut v, s.dark_mode, "shp-al-m", "垂直居中", .ShapeAlign("middle"))
+                    sec_btn(mut v, s.dark_mode, "shp-al-b", "底端对齐", .ShapeAlign("bottom"))
                 }
                 v.row("shp-dist", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-dist-h", "Dist H", .ShapeDistribute(true))
-                    sec_btn(mut v, s.dark_mode, "shp-dist-v", "Dist V", .ShapeDistribute(false))
+                    sec_btn(mut v, s.dark_mode, "shp-dist-h", "水平分布", .ShapeDistribute(true))
+                    sec_btn(mut v, s.dark_mode, "shp-dist-v", "垂直分布", .ShapeDistribute(false))
                 }
                 v.row("shp-xf", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-rot", "Rotate +15°", .ShapeRotate(1))
-                    sec_btn(mut v, s.dark_mode, "shp-dup", "Duplicate", .ShapeDuplicate)
+                    sec_btn(mut v, s.dark_mode, "shp-rot", "旋转 +15°", .ShapeRotate(1))
+                    sec_btn(mut v, s.dark_mode, "shp-dup", "复制", .ShapeDuplicate)
                 }
                 v.row("shp-xf2", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-del", "Delete", .ShapeDelete)
-                    sec_btn(mut v, s.dark_mode, "shp-clr", "Deselect", .ShapeClear)
+                    sec_btn(mut v, s.dark_mode, "shp-del", "删除", .ShapeDelete)
+                    sec_btn(mut v, s.dark_mode, "shp-clr", "取消选择", .ShapeClear)
                 }
                 v.row("shp-grp", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-group", "Group", .ShapeGroup)
-                    sec_btn(mut v, s.dark_mode, "shp-ungroup", "Ungroup", .ShapeUngroup)
+                    sec_btn(mut v, s.dark_mode, "shp-group", "组合", .ShapeGroup)
+                    sec_btn(mut v, s.dark_mode, "shp-ungroup", "取消组合", .ShapeUngroup)
                 }
                 v.row("shp-gsc", ui.Box { w: .Fill, gap: 4.0, style: srow }) { mut v =>
-                    sec_btn(mut v, s.dark_mode, "shp-gsmall", "Group −", .ShapeGroupScale(false))
-                    sec_btn(mut v, s.dark_mode, "shp-gbig", "Group +", .ShapeGroupScale(true))
+                    sec_btn(mut v, s.dark_mode, "shp-gsmall", "组合 −", .ShapeGroupScale(false))
+                    sec_btn(mut v, s.dark_mode, "shp-gbig", "组合 +", .ShapeGroupScale(true))
                 }
             }
             if s.shape_sel.len() > 0 {
@@ -490,7 +491,7 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
                 if pick.group > 0u64 { lbl(mut v, "Group path: ${group_path_label(s.slides.slides[s.slides.active].clone(), pick.group)}", theme_muted(s.dark_mode), 10.5) }
                 if pick.kind == "table" && pick.rows > 0u64 && pick.cols > 0u64 {
                     let pid = pick.id
-                    lbl_b(mut v, "TABLE CELLS", theme_text(s.dark_mode), 11.0)
+                    lbl_b(mut v, "表格单元格", theme_text(s.dark_mode), 11.0)
                     for tr in 0..pick.rows {
                         for tc in 0..pick.cols {
                             let cix = tr * pick.cols + tc
@@ -500,10 +501,10 @@ pub fn draw_slides(s: State, mut v: ui.View<Msg>) {
                     }
                 }
             } else {
-                lbl(mut v, "Select a shape to target animations and arrange it.", theme_muted(s.dark_mode), 10.5)
+                lbl(mut v, "选择一个形状以应用动画并排列。", theme_muted(s.dark_mode), 10.5)
             }
             v.space()
-            lbl(mut v, "Click text on the slide to edit directly. Press Present for full-screen playback with arrow keys.", theme_muted(s.dark_mode), 11.0)
+            lbl(mut v, "点击幻灯片文字可直接编辑。点「放映」全屏播放，用方向键翻页。", theme_muted(s.dark_mode), 11.0)
         }
     }
 }
