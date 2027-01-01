@@ -19,7 +19,7 @@ env:
 jobs:
   macos:
     name: macOS arm64 (check, test, native build, conversion smoke)
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 40
     steps:
       - name: Checkout
