@@ -87,7 +87,7 @@ fn draw_writer_ribbon(mut v: ui.View<Msg>, s: State) {
             vsep(mut v, s.dark_mode, "wrfvs2")
             v.field("w-citation-f", "引文（作者，年份）", s.w_cit_buf, fspec3, { move t => .WCitationInput(t) })
             sec_btn(mut v, s.dark_mode, "wref-cit", "插入引文", .WInsertCitation)
-            lbl(mut v, "${s.writer.footnotes.len()} footnote(s)  •  ${s.writer.citations.len()} citation(s)", theme_muted(s.dark_mode), 11.0)
+            lbl(mut v, "${s.writer.footnotes.len()} 条脚注  •  ${s.writer.citations.len()} 条引文", theme_muted(s.dark_mode), 11.0)
         } else if s.ribbon_tab == "Insert" {
             tool_btn(mut v, s.dark_mode, "wtbl", "⊞ 表格", para_is_table(cur), .WInsertTable)
             vsep(mut v, s.dark_mode, "ivs1")
@@ -513,7 +513,7 @@ pub fn draw_writer(s: State, mut v: ui.View<Msg>) {
                     for ci in 0..s.writer.comments.len() {
                         let c = s.writer.comments[ci]
                         let which = if c.para == s.w_sel { "本段" } else { "¶ ${c.para + 1}" }
-                        let res_txt = if c.resolved { " · resolved" } else { "" }
+                        let res_txt = if c.resolved { " · 已解决" } else { "" }
                         let head = "${c.author} · ${which}${res_txt}"
                         lbl(mut v, head, theme_muted(s.dark_mode), 10.5)
                         lbl(mut v, c.text, theme_text(s.dark_mode), 11.0)

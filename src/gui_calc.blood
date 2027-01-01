@@ -3,16 +3,23 @@ namespace office
 fn draw_calc_ribbon(mut v: ui.View<Msg>, s: State) {
     let tabstrip = v.style(st_box(theme_ribbon(s.dark_mode), 0.0, 0.0, 0.0))
     v.row("c-tabs", ui.Box { w: .Fill, h: .Fixed(30.0), gap: 4.0, align: .Center, style: tabstrip }) { mut v =>
-        let tabs: [str; 7] = ["Home", "Insert", "Page Layout", "Formulas", "Data", "Review", "View"]
-        let labels: [str; 7] = ["开始", "插入", "页面布局", "公式", "数据", "审阅", "视图"]
-        for i in 0..7u64 {
+        let tabs: [str; 8] = ["File", "Home", "Insert", "Page Layout", "Formulas", "Data", "Review", "View"]
+        let labels: [str; 8] = ["文件", "开始", "插入", "页面布局", "公式", "数据", "审阅", "视图"]
+        for i in 0..8u64 {
             tool_btn(mut v, s.dark_mode, "ct-${i}", labels[i].clone(), s.calc_tab == tabs[i], .CalcTab(tabs[i].clone()))
         }
     }
     let rb = v.style(st_box(theme_ribbon(s.dark_mode), 10.0, 6.0, 0.0))
     let cell = if s.calc.active < s.calc.sheets.len() { get_cell(s.calc.sheets[s.calc.active], s.c_row, s.c_col) } else { Cell {} }
     v.row("c-ribbon", ui.Box { w: .Fill, h: .Fixed(48.0), gap: 6.0, align: .Center, style: rb }) { mut v =>
-        if s.calc_tab == "Insert" {
+        if s.calc_tab == "File" {
+            prim_btn(mut v, "cf-new", "+ 新建", .OpenModal("new"))
+            sec_btn(mut v, s.dark_mode, "cf-open", "打开", .OpenDialog)
+            sec_btn(mut v, s.dark_mode, "cf-save", "保存", .Save)
+            sec_btn(mut v, s.dark_mode, "cf-saveas", "另存为", .SaveAs)
+            prim_btn(mut v, "cf-export", "导出 CSV", .ExportPrimary)
+            lbl(mut v, "Blood Office ${app_version()}", theme_muted(s.dark_mode), 11.0)
+        } else if s.calc_tab == "Insert" {
             tool_btn(mut v, s.dark_mode, "c-chbar", "+ 柱状图", false, .CalcAddChart("bar"))
             tool_btn(mut v, s.dark_mode, "c-chline", "+ 折线图", false, .CalcAddChart("line"))
             tool_btn(mut v, s.dark_mode, "c-chpie", "+ 饼图", false, .CalcAddChart("pie"))
@@ -212,7 +219,7 @@ fn draw_calc_charts(mut v: ui.View<Msg>, s: State, ch: Chart) {
     let points = chart_points(s.calc, sheet_ix, ch)
     let panel = v.style(st_box((if s.dark_mode { 0x101116u32 } else { 0xF3F5FAu32 }), 10.0, 8.0, 0.0))
     v.col("c-chart-panel", ui.Box { w: .Fixed(260.0), h: .Fill, gap: 6.0, style: panel }) { mut v =>
-        let shown_title = if ch.title.is_empty() { "${ch.kind} chart" } else { ch.title }
+        let shown_title = if ch.title.is_empty() { "${ch.kind} 图表" } else { ch.title }
         lbl(mut v, shown_title, theme_text(s.dark_mode), 13.0)
         lbl(mut v, ch.range, theme_muted(s.dark_mode), 11.0)
         if points.len() == 0 {

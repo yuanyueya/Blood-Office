@@ -151,7 +151,7 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                 }
             } else if s.modal == "skill" {
                 lbl_b(mut v, "安装 Agent 技能", theme_text(s.dark_mode), 20.0)
-                lbl(mut v, "Give AI coding agents a skill that knows every Blood Office CLI command, MCP tool, and file format. Writes SKILL.md into your home folder as ~/.claude/skills/blood-office/ or ~/.cursor/skills/blood-office/.", theme_muted(s.dark_mode), 12.0)
+                lbl(mut v, "为 AI 编程助手安装一个了解全部 Blood Office CLI 命令、MCP 工具和文件格式的技能。会把 SKILL.md 写入主文件夹的 ~/.claude/skills/blood-office/ 或 ~/.cursor/skills/blood-office/。", theme_muted(s.dark_mode), 12.0)
                 v.row("sk-btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
                     prim_btn(mut v, "sk-claude", "为 Claude Code 安装", .InstallAgentSkill("claude"))
                     prim_btn(mut v, "sk-cursor", "为 Cursor 安装", .InstallAgentSkill("cursor"))
@@ -162,7 +162,7 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                 }
             } else if s.modal == "mailings" {
                 lbl_b(mut v, "邮件合并预览", theme_text(s.dark_mode), 20.0)
-                lbl(mut v, "Point at a recipients CSV; the document's {Field} placeholders are filled per record.", theme_muted(s.dark_mode), 12.0)
+                lbl(mut v, "选择收件人 CSV；文档中的 {Field} 占位符会按每条记录填充。", theme_muted(s.dark_mode), 12.0)
                 let mm_fst = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let mm_fsid = v.style(mm_fst)
                 let mm_spec = ui.FieldSpec { style: mm_fsid, font: .Some(mm_fst.font) }
@@ -172,7 +172,7 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                 }
                 if s.mm_records.len() >= 2 {
                     let rec_n = s.mm_records.len() - 1
-                    lbl(mut v, "Record ${s.mm_rec + 1} of ${rec_n}", theme_muted(s.dark_mode), 11.5)
+                    lbl(mut v, "第 ${s.mm_rec + 1} 条 / 共 ${rec_n} 条", theme_muted(s.dark_mode), 11.5)
                     v.row("mm-nav", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
                         sec_btn(mut v, s.dark_mode, "mm-prev", "← 上一条", .MMPrev)
                         sec_btn(mut v, s.dark_mode, "mm-next", "下一条 →", .MMNext)
@@ -195,19 +195,19 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                 }
             } else if s.modal == "new" {
                 lbl_b(mut v, "新建文档", theme_text(s.dark_mode), 20.0)
-                lbl(mut v, "Start fresh or load a rich starter template in the current studio.", theme_muted(s.dark_mode), 12.0)
+                lbl(mut v, "在当前工作区新建空白文档，或载入丰富的入门模板。", theme_muted(s.dark_mode), 12.0)
                 v.row("new-btns", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
                     prim_btn(mut v, "nb-blank", "空白文档", .NewBlank)
                     sec_btn(mut v, s.dark_mode, "nb-sample", "入门模板", .NewSample)
                     sec_btn(mut v, s.dark_mode, "nb-cancel", "取消", .CloseModal)
                 }
             } else if s.modal == "rule" {
-                lbl_b(mut v, "Conditional Format — column ${col_letters(s.c_col)}", theme_text(s.dark_mode), 18.0)
-                lbl(mut v, "Highlight every cell in this column whose number matches.", theme_muted(s.dark_mode), 12.0)
+                lbl_b(mut v, "条件格式 — ${col_letters(s.c_col)} 列", theme_text(s.dark_mode), 18.0)
+                lbl(mut v, "高亮本列中数字符合条件的每个单元格。", theme_muted(s.dark_mode), 12.0)
                 v.row("rule-ops", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
-                    tool_btn(mut v, s.dark_mode, "rop-gt", "> above", s.rule_op == "gt", .RuleOp("gt"))
-                    tool_btn(mut v, s.dark_mode, "rop-lt", "< below", s.rule_op == "lt", .RuleOp("lt"))
-                    tool_btn(mut v, s.dark_mode, "rop-eq", "= equal", s.rule_op == "eq", .RuleOp("eq"))
+                    tool_btn(mut v, s.dark_mode, "rop-gt", "> 大于", s.rule_op == "gt", .RuleOp("gt"))
+                    tool_btn(mut v, s.dark_mode, "rop-lt", "< 小于", s.rule_op == "lt", .RuleOp("lt"))
+                    tool_btn(mut v, s.dark_mode, "rop-eq", "= 等于", s.rule_op == "eq", .RuleOp("eq"))
                 }
                 let rf2 = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let rsid2 = v.style(rf2)
@@ -235,7 +235,7 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                 }
             } else if s.modal == "whatif" {
                 lbl_b(mut v, "假设分析 · 单变量求解", theme_text(s.dark_mode), 18.0)
-                lbl(mut v, "Adjust ${cell_ref(s.c_row, s.c_col)} until ${cell_ref(s.c_row, s.c_col + 1)} reaches the target.", theme_muted(s.dark_mode), 12.0)
+                lbl(mut v, "调整 ${cell_ref(s.c_row, s.c_col)}，直到 ${cell_ref(s.c_row, s.c_col + 1)} 达到目标值。", theme_muted(s.dark_mode), 12.0)
                 let wf = st_field(s.dark_mode, theme_input(s.dark_mode), theme_text(s.dark_mode))
                 let wsid = v.style(wf)
                 let wspec = ui.FieldSpec { style: wsid, font: .Some(wf.font) }
@@ -246,10 +246,10 @@ fn draw_modal_box(mut v: ui.View<Msg>, s: State) {
                     let proj = calc_what_if(s.calc.clone(), s.calc.active, s.c_row, s.c_col, vals, s.c_row, s.c_col + 1u64)
                     let strip = ""
                     for pi in 0..proj.len() {
-                        let pct = if pi == 0u64 { "-20%" } else if pi == 1u64 { "now" } else { "+20%" }
+                        let pct = if pi == 0u64 { "-20%" } else if pi == 1u64 { "当前" } else { "+20%" }
                         strip = "${strip}  ${pct} → ${format_decimal(proj[pi], 2, true)}"
                     }
-                    lbl(mut v, "Preview:${strip}", theme_muted(s.dark_mode), 11.5)
+                    lbl(mut v, "预览：${strip}", theme_muted(s.dark_mode), 11.5)
                 }
                 v.row("whatif-btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
                     prim_btn(mut v, "whatif-ok", "求解", .WhatIfCommit)
@@ -332,38 +332,38 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.E
         .CheckUpdates => {
             try {
                 open_link("https://github.com/saboorsarem/Blood-Office/releases/latest")?
-                s.status = "Opened the releases page — the newest build is at the top. This app is v${app_version()}."
+                s.status = "已打开版本发布页——最新构建在最上方。本应用为 v${app_version()}。"
             } catch {
-                ui.desktop.Error.Unsupported => { s.status = "Opening links is not supported on this platform — get updates at github.com/saboorsarem/Blood-Office/releases." }
-                ui.desktop.Error.InvalidUrl { .. } => { s.status = "The releases link is invalid — get updates at github.com/saboorsarem/Blood-Office/releases." }
-                ui.desktop.Error.InvalidInput { .. } => { s.status = "The releases link is invalid — get updates at github.com/saboorsarem/Blood-Office/releases." }
-                ui.desktop.Error.Failed { .. } => { s.status = "Could not open a browser — get updates at github.com/saboorsarem/Blood-Office/releases." }
+                ui.desktop.Error.Unsupported => { s.status = "此平台不支持打开链接——请到 github.com/saboorsarem/Blood-Office/releases 获取更新。" }
+                ui.desktop.Error.InvalidUrl { .. } => { s.status = "版本发布链接无效——请到 github.com/saboorsarem/Blood-Office/releases 获取更新。" }
+                ui.desktop.Error.InvalidInput { .. } => { s.status = "版本发布链接无效——请到 github.com/saboorsarem/Blood-Office/releases 获取更新。" }
+                ui.desktop.Error.Failed { .. } => { s.status = "无法打开浏览器——请到 github.com/saboorsarem/Blood-Office/releases 获取更新。" }
             }
         }
         .OpenUrl(url) => {
             try {
                 open_link(url)?
-                s.status = "Opened the link."
+                s.status = "已打开链接。"
             } catch {
-                ui.desktop.Error.Unsupported => { s.status = "Opening links is not supported on this platform — the link is on the GitHub repo page." }
-                ui.desktop.Error.InvalidUrl { .. } => { s.status = "The link is invalid — it is on the GitHub repo page." }
-                ui.desktop.Error.InvalidInput { .. } => { s.status = "The link is invalid — it is on the GitHub repo page." }
-                ui.desktop.Error.Failed { .. } => { s.status = "Could not open a browser — the link is on the GitHub repo page." }
+                ui.desktop.Error.Unsupported => { s.status = "此平台不支持打开链接——链接在 GitHub 仓库页面上。" }
+                ui.desktop.Error.InvalidUrl { .. } => { s.status = "链接无效——它在 GitHub 仓库页面上。" }
+                ui.desktop.Error.InvalidInput { .. } => { s.status = "链接无效——它在 GitHub 仓库页面上。" }
+                ui.desktop.Error.Failed { .. } => { s.status = "无法打开浏览器——链接在 GitHub 仓库页面上。" }
             }
         }
         .InstallAgentSkill(target) => {
             let home_var = if std.os.target() is .Windows { "USERPROFILE" } else { "HOME" }
             let home = std.sys.Env.var(home_var) ?? ""
             if home.is_empty() {
-                s.status = "Could not find your home folder — set the ${home_var} environment variable and try again."
+                s.status = "找不到主文件夹——请设置 ${home_var} 环境变量后重试。"
             } else {
                 let dir = "${home}/.${target}/skills/blood-office"
                 try {
                     std.sys.Fs.make_dir_all(dir)?
                     std.sys.write_text("${dir}/SKILL.md", agent_skill_md())?
-                    s.status = "Agent skill installed to ${dir}/SKILL.md"
+                    s.status = "Agent 技能已安装到 ${dir}/SKILL.md"
                 } catch {
-                    std.sys.IoError { .. } => { s.status = "Could not write the skill file — check folder permissions and try again." }
+                    std.sys.IoError { .. } => { s.status = "无法写入技能文件——请检查文件夹权限后重试。" }
                 }
             }
             s.help_open = false
@@ -372,7 +372,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.E
         .MMLoad => {
             let mm_path = s.mm_path.trim()
             if mm_path.is_empty() {
-                s.status = "Enter the path to a recipients CSV first."
+                s.status = "请先输入收件人 CSV 的路径。"
             } else {
                 try {
                     let raw_csv = std.sys.Fs.read(mm_path)?
@@ -380,16 +380,16 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.E
                     let txt = std.text.from_utf8(raw_csv) catch { std.Malformed { .. } => { bad_utf8 = true; "" } }
                     let rows = parse_csv_rows(txt, ',')
                     if bad_utf8 {
-                        s.status = "The CSV is not valid UTF-8."
+                        s.status = "该 CSV 不是有效的 UTF-8。"
                     } else if rows.len() < 2 {
-                        s.status = "CSV needs a header row and at least one record."
+                        s.status = "CSV 需要标题行和至少一条记录。"
                     } else {
                         s.mm_records = rows
                         s.mm_rec = 0
-                        s.status = "Loaded ${s.mm_records.len() - 1} mail-merge record(s)."
+                        s.status = "已载入 ${s.mm_records.len() - 1} 条邮件合并记录。"
                     }
                 } catch {
-                    std.sys.IoError { .. } => { s.status = "Could not read the CSV — check the path and try again." }
+                    std.sys.IoError { .. } => { s.status = "无法读取 CSV——请检查路径后重试。" }
                 }
             }
         }

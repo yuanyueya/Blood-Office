@@ -65,10 +65,10 @@ fn write_active_impl(mut s: State, path: str) -> bool needs { std.sys.Fs } fails
 pub fn save_active_to(mut s: State, path: str) -> bool needs { std.sys.Fs } {
     let p = ensure_path_ext(path, default_ext(s))
     if write_active_impl(mut s, p) catch { OError.Invalid { .. } => false, std.sys.IoError { .. } => false } {
-        s.status = "Saved ${p}"
+        s.status = "已保存 ${p}"
         true
     } else {
-        s.status = "Save failed for ${p}"
+        s.status = "保存失败：${p}"
         false
     }
 }
@@ -151,10 +151,10 @@ fn open_active_impl(mut s: State, path: str) -> bool needs { std.sys.Fs } fails 
 
 pub fn open_active_from(mut s: State, path: str) -> bool needs { std.sys.Fs } {
     if open_active_impl(mut s, path) catch { OError.Invalid { .. } => false, std.sys.IoError { .. } => false } {
-        s.status = "Opened ${path}"
+        s.status = "已打开 ${path}"
         true
     } else {
-        s.status = "Could not open ${path} — check format compatibility."
+        s.status = "无法打开 ${path}——请检查格式兼容性。"
         false
     }
 }
@@ -203,9 +203,9 @@ fn dialog_saves(action: FileAction) -> bool {
 
 fn insert_picture_from(mut s: State, path: str) needs { std.sys.Fs } {
     if read_picture_impl(mut s, path) catch { std.sys.IoError { .. } => false } {
-        s.status = "Picture inserted from ${path}."
+        s.status = "已从 ${path} 插入图片。"
     } else {
-        s.status = "Could not read ${path}."
+        s.status = "无法读取 ${path}。"
     }
 }
 
@@ -218,10 +218,10 @@ fn finish_dialog(mut s: State, action: FileAction, picked: Option<str>) needs { 
         }
     } else {
         s.status = match action {
-            .Open => "Open cancelled."
-            .SaveAs => "Save cancelled."
-            .Export => "Export cancelled."
-            .Picture => "Insert picture cancelled."
+            .Open => "已取消打开。"
+            .SaveAs => "已取消保存。"
+            .Export => "已取消导出。"
+            .Picture => "已取消插入图片。"
         }
     }
 }
@@ -233,10 +233,10 @@ fn start_portal_dialog(mut s: State, action: FileAction, mut cmds: ui.Cmds<Msg>)
     let rc = LinuxPortal.start(if saves { 1 } else { 0 }, dialog_title(action), dialog_accept(action), exts, dialog_folder(active_path(s)), name)
     if rc == 0 {
         s.dialog = .Some(action)
-        s.status = "Waiting for the file dialog. Esc cancels it."
+        s.status = "等待文件对话框，Esc 取消。"
         cmds.after(std.time.Duration { ns: PORTAL_POLL_NS }, .DialogPoll)
     } else {
-        s.status = "Could not reach the desktop session to open a file dialog."
+        s.status = "无法连接桌面会话打开文件对话框。"
     }
 }
 
@@ -255,12 +255,12 @@ pub fn poll_portal_dialog(mut s: State, mut cmds: ui.Cmds<Msg>) needs { std.sys.
         }
         .Failed => {
             s.dialog = .None
-            s.status = "The file dialog failed. Check that xdg-desktop-portal and a file chooser backend are installed."
+            s.status = "文件对话框失败，请检查 xdg-desktop-portal 与文件选择后端是否安装。"
         }
         .Picked(path) => {
             s.dialog = .None
             if dialog_saves(action) && save_replaces_unseen(path, default_ext(s)) {
-                s.status = "${path}.${default_ext(s)} already exists. Type the full name to replace it."
+                s.status = "${path}.${default_ext(s)} 已存在，输入完整文件名可替换。"
             } else {
                 finish_dialog(mut s, action, .Some(path))
             }

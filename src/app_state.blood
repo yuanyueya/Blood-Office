@@ -481,18 +481,18 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         }
         .CloseModal => { s.modal = "" }
         .NewBlank => {
-            if s.active == 0 { w_snapshot(mut s); s.writer = writer_blank("Untitled Document"); s.w_path = ""; s.w_sel = 0; s.w_dirty = false }
-            else if s.active == 1 { c_snapshot(mut s); s.calc = calc_blank("Untitled Spreadsheet"); s.c_path = ""; s.c_row = 0; s.c_col = 0; sync_bar(mut s); s.c_dirty = false }
-            else { s_snapshot(mut s); s.slides = deck_blank("Untitled Presentation"); s.s_path = ""; s.s_dirty = false }
+            if s.active == 0 { w_snapshot(mut s); s.writer = writer_blank("未命名文档"); s.w_path = ""; s.w_sel = 0; s.w_dirty = false }
+            else if s.active == 1 { c_snapshot(mut s); s.calc = calc_blank("未命名表格"); s.c_path = ""; s.c_row = 0; s.c_col = 0; sync_bar(mut s); s.c_dirty = false }
+            else { s_snapshot(mut s); s.slides = deck_blank("未命名演示"); s.s_path = ""; s.s_dirty = false }
             s.modal = ""
-            s.status = "Created a new document."
+            s.status = "已新建文档。"
         }
         .NewSample => {
             if s.active == 0 { w_snapshot(mut s); s.writer = writer_sample(); s.w_dirty = false }
             else if s.active == 1 { c_snapshot(mut s); s.calc = calc_sample(); sync_bar(mut s); s.c_dirty = false }
             else { s_snapshot(mut s); s.slides = deck_sample(); s.s_dirty = false }
             s.modal = ""
-            s.status = "Loaded sample document."
+            s.status = "已载入示例文档。"
         }
         .Undo => apply_undo(mut s)
         .Redo => apply_redo(mut s)
@@ -501,7 +501,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             s.calc = calc_rename_sheet(s.calc, s.calc.active, s.rename_buf)
             s.c_dirty = true
             s.modal = ""
-            s.status = "Sheet renamed."
+            s.status = "工作表已重命名。"
         }
         .WSelect(ix) => {
             if ix < s.writer.paragraphs.len() { s.w_sel = ix }
@@ -620,11 +620,11 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         .RibbonTab(t) => { s.ribbon_tab = t }
         .WPen(nm) => { s.w_pen = nm; s.w_draw = true }
         .WDrawToggle => { s.w_draw = !s.w_draw }
-        .WInkClear => { s.w_draw = false; s.status = "Writer ink cleared." }
-        .WColumns(n) => { s.writer.columns = if n < 1u64 { 1u64 } else { if n > 3u64 { 3u64 } else { n } }; s.w_dirty = true; s.status = "Page columns: ${s.writer.columns}." }
-        .WPageBorder(on) => { s.writer.page_border = if on { "2F80ED" } else { "" }; s.w_dirty = true; s.status = if on { "Page border added." } else { "Page border removed." } }
-        .WLineNumbers(on) => { s.writer.line_numbers = on; s.w_dirty = true; s.status = if on { "Line numbers on." } else { "Line numbers off." } }
-        .WHyphenation(on) => { s.writer.hyphenation = on; s.w_dirty = true; s.status = if on { "Automatic hyphenation on." } else { "Automatic hyphenation off." } }
+        .WInkClear => { s.w_draw = false; s.status = "文档墨迹已清除。" }
+        .WColumns(n) => { s.writer.columns = if n < 1u64 { 1u64 } else { if n > 3u64 { 3u64 } else { n } }; s.w_dirty = true; s.status = "页面分栏：${s.writer.columns} 栏。" }
+        .WPageBorder(on) => { s.writer.page_border = if on { "2F80ED" } else { "" }; s.w_dirty = true; s.status = if on { "已添加页面边框。" } else { "已移除页面边框。" } }
+        .WLineNumbers(on) => { s.writer.line_numbers = on; s.w_dirty = true; s.status = if on { "行号已开启。" } else { "行号已关闭。" } }
+        .WHyphenation(on) => { s.writer.hyphenation = on; s.w_dirty = true; s.status = if on { "自动断字已开启。" } else { "自动断字已关闭。" } }
         .WPageColor(hex) => {
             w_snapshot(mut s)
             s.writer.page_color = hex
@@ -668,13 +668,13 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             for i in 0..s.writer.paragraphs.len() {
                 rebuilt.push(s.writer.paragraphs[i].clone())
                 if i == at {
-                    rebuilt.push(WPara { text: "Table of Contents", style: "Heading 1" })
+                    rebuilt.push(WPara { text: "目录", style: "Heading 1" })
                     for line in lines { rebuilt.push(WPara { text: line.clone() }) }
                 }
             }
             s.writer.paragraphs = rebuilt
             s.w_dirty = true
-            s.status = "Table of Contents inserted from document headings."
+            s.status = "已根据文档标题插入目录。"
         }
         .WToggleTrackChanges => { s.track_changes = !s.track_changes }
         .WAcceptRevisions => { w_snapshot(mut s); s.writer = accept_revisions(s.writer); s.w_dirty = true }
@@ -688,7 +688,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             if s.calc.active < s.calc.sheets.len() {
                 c_snapshot(mut s)
                 let ix = s.calc.sheets[s.calc.active].charts.len()
-                s.calc.sheets[s.calc.active].charts.push(Chart { kind: kind.clone(), title: "Chart ${ix + 1}", range: "A1:B4" })
+                s.calc.sheets[s.calc.active].charts.push(Chart { kind: kind.clone(), title: "图表 ${ix + 1}", range: "A1:B4" })
                 s.c_dirty = true
             }
         }
@@ -743,7 +743,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         .WTabNew => {
             if s.active == 0 {
                 tab_store_active(mut s)
-                s.w_tabs.push(DocTab { doc: writer_blank("Untitled Document"), path: "", dirty: false, sel: 0 })
+                s.w_tabs.push(DocTab { doc: writer_blank("未命名文档"), path: "", dirty: false, sel: 0 })
                 tab_load(mut s, s.w_tabs.len() - 1)
             }
         }
@@ -804,22 +804,22 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         .WReplInput(r) => { s.w_repl = r }
         .WFindNext => {
             let hits = writer_find_paragraphs(s.writer, s.w_find)
-            if hits.is_empty() { s.status = "No matches found." }
+            if hits.is_empty() { s.status = "未找到匹配项。" }
             else {
                 let next_ix = hits[0]
                 for h in hits { if h > s.w_sel { next_ix = h } }
                 s.w_sel = next_ix
-                s.status = "Match in paragraph ${s.w_sel + 1}."
+                s.status = "匹配位于第 ${s.w_sel + 1} 段。"
             }
         }
         .WReplaceAll => {
             w_snapshot(mut s)
             let (nd, n) = writer_replace_all(s.writer, s.w_find, s.w_repl)
             s.writer = nd
-            s.status = "Replaced ${n} occurrence(s)."
+            s.status = "已替换 ${n} 处。"
         }
         .WReplaceOne => {
-            if s.w_find.is_empty() { s.status = "Type text to find first."; }
+            if s.w_find.is_empty() { s.status = "请先输入要查找的文字。"; }
             else {
                 w_snapshot(mut s)
                 let (nd, at) = writer_replace_first_from(s.writer, s.w_find, s.w_repl, s.w_sel)
@@ -828,9 +828,9 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 if changed {
                     s.w_sel = at
                     let left = writer_find_paragraphs(s.writer, s.w_find).len()
-                    s.status = "Replaced one occurrence · ${left} paragraph(s) still match."
+                    s.status = "已替换一处 · 仍有 ${left} 段匹配。"
                 } else {
-                    s.status = "No further match from here."
+                    s.status = "此处之后没有更多匹配。"
                 }
             }
         }
@@ -841,7 +841,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             s.w_sel = s.w_sel + 1
             s.w_cell = 0
             s.w_dirty = true
-            s.status = "Table inserted — click a cell to type in it."
+            s.status = "表格已插入——点击单元格即可输入。"
         }
         .WTableCell(ix, r, c) => {
             if ix < s.writer.paragraphs.len() && para_is_table(s.writer.paragraphs[ix]) {
@@ -865,7 +865,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let target = if delta < 0 { rows - 1 } else { rows + 1 }
                 s.writer.paragraphs[s.w_sel].table = table_with_rows(s.writer.paragraphs[s.w_sel].table.clone(), target)
                 s.w_dirty = true
-                s.status = "Table now ${target} row(s)."
+                s.status = "表格现为 ${target} 行。"
             }
         }
         .WTableCols(delta) => {
@@ -875,7 +875,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let target = if delta < 0 { cols - 1 } else { cols + 1 }
                 s.writer.paragraphs[s.w_sel].table = table_with_cols(s.writer.paragraphs[s.w_sel].table.clone(), target)
                 s.w_dirty = true
-                s.status = "Table now ${target} column(s)."
+                s.status = "表格现为 ${target} 列。"
             }
         }
         .WTableHeader => {
@@ -898,7 +898,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 if s.w_sel >= s.writer.paragraphs.len() { s.w_sel = s.writer.paragraphs.len() - 1 }
                 s.w_cell = 0
                 s.w_dirty = true
-                s.status = "Table deleted."
+                s.status = "表格已删除。"
             }
         }
 
@@ -908,14 +908,14 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         .RuleCommit => {
             if s.calc.active < s.calc.sheets.len() {
                 let parsed = parse_rule_value(s.rule_buf)
-                if parsed == 9.0e300 { s.status = "Type a number for the rule first." }
+                if parsed == 9.0e300 { s.status = "请先为规则输入一个数字。" }
                 else {
                     c_snapshot(mut s)
                     s.calc.sheets[s.calc.active].rules.push(CondRule { col: s.c_col, op: s.rule_op.clone(), value: parsed, color: s.rule_color.clone() })
                     s.modal = ""
                     s.c_dirty = true
-                    let word = if s.rule_op == "lt" { "below" } else if s.rule_op == "eq" { "equal to" } else { "above" }
-                    s.status = "Rule added: column ${col_letters(s.c_col)} ${word} ${s.rule_buf} is highlighted."
+                    let word = if s.rule_op == "lt" { "小于" } else if s.rule_op == "eq" { "等于" } else { "大于" }
+                    s.status = "规则已添加：${col_letters(s.c_col)} 列中${word} ${s.rule_buf} 的单元格将高亮。"
                 }
             }
         }
@@ -929,7 +929,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 s.calc.sheets[s.calc.active].rules = kept
                 s.modal = ""
                 s.c_dirty = true
-                s.status = "Rules cleared for column ${col_letters(s.c_col)}."
+                s.status = "已清除 ${col_letters(s.c_col)} 列的规则。"
             }
         }
         .CalcRemoveDuplicates => {
@@ -937,14 +937,14 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             let (maxr, _) = sheet_extent(sheet)
             c_snapshot(mut s)
             s.calc = calc_remove_duplicates(s.calc.clone(), s.calc.active, 0, maxr)
-            s.status = "Duplicate rows removed."
+            s.status = "重复行已删除。"
         }
         .CalcTextToColumns => {
             let sheet = s.calc.sheets[s.calc.active]
             let (maxr, _) = sheet_extent(sheet)
             c_snapshot(mut s)
             s.calc = calc_text_to_columns(s.calc.clone(), s.calc.active, s.c_col, ",", 1, maxr)
-            s.status = "Column split on commas."
+            s.status = "已按逗号分列。"
         }
         .CalcAddPivot => {
             let sheet = s.calc.sheets[s.calc.active]
@@ -952,7 +952,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             c_snapshot(mut s)
             let spec = PivotSpec { key_col: s.c_col, value_col: s.c_col + 1, agg: s.c_pivot_agg.clone(), row0: 1, row1: maxr }
             s.calc = calc_add_pivot_sheet(s.calc.clone(), s.calc.active, spec)
-            s.status = "Pivot summary sheet added."
+            s.status = "已添加数据透视汇总表。"
         }
         .CalcPivotAgg(kind) => { s.c_pivot_agg = kind }
         .CalcSubtotals => {
@@ -962,7 +962,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 c_snapshot(mut s)
                 s.calc = calc_insert_subtotals(s.calc.clone(), s.calc.active, s.c_col, s.c_col + 1u64, "")
                 s.c_dirty = true
-                s.status = "Subtotal rows inserted after each ${col_letters(s.c_col)} group."
+                s.status = "已在每个 ${col_letters(s.c_col)} 分组后插入小计行。"
             }
         }
         .CalcGroupRows(group) => {
@@ -970,7 +970,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             c_snapshot(mut s)
             s.calc = calc_row_outline(s.calc.clone(), s.calc.active, s.c_row, s.c_row, lvl, group)
             s.c_dirty = true
-            s.status = if group { "Row grouped." } else { "Row ungrouped." }
+            s.status = if group { "行已组合。" } else { "行已取消组合。" }
         }
         .CalcFlashFill => {
             let sheet = s.calc.sheets[s.calc.active]
@@ -979,7 +979,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 c_snapshot(mut s)
                 s.calc = calc_flash_fill(s.calc.clone(), s.calc.active, s.c_col - 1u64, s.c_col, 0u64, maxr, 2u64)
                 s.c_dirty = true
-                s.status = "Flash Fill extended column ${col_letters(s.c_col)} from ${col_letters(s.c_col - 1u64)}."
+                s.status = "快速填充已根据 ${col_letters(s.c_col - 1u64)} 列填充 ${col_letters(s.c_col)} 列。"
             }
         }
         .WhatIfInput(v) => { s.whatif_buf = v }
@@ -991,19 +991,19 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             c_snapshot(mut s)
             s.calc = calc_set_validation(s.calc.clone(), s.calc.active, dv)
             s.c_dirty = true
-            s.status = "Whole-number validation (>= 0) added to column ${col_l}."
+            s.status = "已为 ${col_l} 列添加整数验证（>= 0）。"
         }
         .CalcClearValidation => {
             c_snapshot(mut s)
             s.calc = calc_clear_validations(s.calc.clone(), s.calc.active)
             s.c_dirty = true
-            s.status = "Data validation rules cleared."
+            s.status = "数据验证规则已清除。"
         }
         .WhatIfCommit => {
             let target = parse_rule_value(s.whatif_buf.clone())
             let sl = s.calc.active
             if target == 9.0e300 {
-                s.status = "Enter a numeric target for What-If."
+                s.status = "请为假设分析输入数字目标值。"
             } else {
                 let in_row = s.c_row
                 let in_col = s.c_col
@@ -1013,9 +1013,9 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                     s.calc = calc_set_cell(s.calc.clone(), sl, in_row, in_col, format_decimal(x, 4, true))
                     s.c_dirty = true
                     s.modal = ""
-                    s.status = "What-If: set ${cell_ref(in_row, in_col)} to ${format_decimal(x, 4, true)} so ${cell_ref(in_row, res_col)} reaches ${s.whatif_buf}."
+                    s.status = "假设分析：将 ${cell_ref(in_row, in_col)} 设为 ${format_decimal(x, 4, true)}，使 ${cell_ref(in_row, res_col)} 达到 ${s.whatif_buf}。"
                 } else {
-                    s.status = "What-If: no input value drives ${cell_ref(in_row, res_col)} to ${s.whatif_buf}."
+                    s.status = "假设分析：没有输入值能使 ${cell_ref(in_row, res_col)} 达到 ${s.whatif_buf}。"
                 }
             }
         }
@@ -1032,18 +1032,18 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 c_snapshot(mut s)
                 s.calc = calc_consolidate(s.calc.clone(), s.calc.active, srcs, 0u64, 1u64)
                 s.c_dirty = true
-                s.status = "Consolidated ${s.calc.sheets.len() - 1u64} sheet(s) into ${s.calc.sheets[s.calc.active].name}."
+                s.status = "已将 ${s.calc.sheets.len() - 1u64} 张工作表合并到 ${s.calc.sheets[s.calc.active].name}。"
             }
         }
         .CalcToggleGrid => { s.c_show_grid = !s.c_show_grid }
         .CalcToggleFormulaBar => { s.c_show_fbar = !s.c_show_fbar }
         .CalcToggleHeadings => { s.c_show_headings = !s.c_show_headings }
-        .CalcFreezeHere => { s.c_freeze_row = s.c_row; s.status = "Froze panes above ${cell_ref(s.c_row, s.c_col)}." }
-        .CalcUnfreeze => { s.c_freeze_row = 0; s.status = "Freeze panes cleared." }
+        .CalcFreezeHere => { s.c_freeze_row = s.c_row; s.status = "已冻结 ${cell_ref(s.c_row, s.c_col)} 上方的窗格。" }
+        .CalcUnfreeze => { s.c_freeze_row = 0; s.status = "冻结窗格已清除。" }
         .CalcNameGo(raw) => {
             let want = raw.trim()
             if parse_cell_ref(want) is .Some((nr, nc)) { s.c_row = nr; s.c_col = nc; sync_bar(mut s) }
-            else { s.status = "Name Box: enter a reference like B12." }
+            else { s.status = "名称框：请输入类似 B12 的引用。" }
         }
         .CalcSelect(r, c) => { s.c_row = r; s.c_col = c; sync_bar(mut s) }
         .CalcNav(dir) => {
@@ -1075,11 +1075,11 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             if s.calc.active < s.calc.sheets.len() {
                 let sheet = s.calc.sheets[s.calc.active].clone()
                 if sheet_validation_error(sheet, s.c_row, s.c_col, s.bar_text.clone()) is .Some(msg) {
-                    s.status = "Blocked by data validation: ${msg}"
+                    s.status = "被数据验证阻止：${msg}"
                 } else {
                     c_snapshot(mut s)
                     s.calc = calc_set_cell(s.calc, s.calc.active, s.c_row, s.c_col, s.bar_text)
-                    s.status = "${cell_ref(s.c_row, s.c_col)} updated."
+                    s.status = "${cell_ref(s.c_row, s.c_col)} 已更新。"
                 }
             }
         }
@@ -1143,7 +1143,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let sh = s.calc.sheets[s.calc.active]
                 let max_r: u64 = 0
                 for c in sh.cells { if !c.raw.is_empty() && c.row > max_r { max_r = c.row } }
-                if max_r > 0 { s.calc = calc_sort_range(s.calc, s.calc.active, 1, max_r, s.c_col, asc); s.status = "Sorted data rows by column ${col_letters(s.c_col)}." }
+                if max_r > 0 { s.calc = calc_sort_range(s.calc, s.calc.active, 1, max_r, s.c_col, asc); s.status = "已按 ${col_letters(s.c_col)} 列对数据行排序。" }
             }
         }
         .CalcAddSheet => { c_snapshot(mut s); s.calc = calc_add_sheet(s.calc); s.c_row = 0; s.c_col = 0; sync_bar(mut s) }
@@ -1285,7 +1285,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let updated = shape_duplicate(sl, s.slides.size.clone(), target)
                 s.slides.slides[s.slides.active] = updated
                 s.s_dirty = true
-                if before > 0 { s.status = "Shape duplicated." }
+                if before > 0 { s.status = "形状已复制。" }
             }
         }
         .ShapeGroup => {
@@ -1294,7 +1294,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let sl = s.slides.slides[s.slides.active].clone()
                 s.slides.slides[s.slides.active] = shape_group(sl, s.slides.size.clone(), s.shape_sel.clone())
                 s.s_dirty = true
-                s.status = "Shapes grouped."
+                s.status = "形状已组合。"
             }
         }
         .ShapeGroupScale(grow) => {
@@ -1307,9 +1307,9 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                     let root_g = group_root(sl.groups.view_of(), first.group)
                     s.slides.slides[s.slides.active] = shape_group_scale(sl, s.slides.size.clone(), root_g, factor)
                     s.s_dirty = true
-                    s.status = if grow { "Group scaled up 10%." } else { "Group scaled down 10%." }
+                    s.status = if grow { "组合已放大 10%。" } else { "组合已缩小 10%。" }
                 } else {
-                    s.status = "Group the shapes first to scale them together."
+                    s.status = "请先组合形状，再一起缩放。"
                 }
             }
         }
@@ -1319,7 +1319,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let sl = s.slides.slides[s.slides.active].clone()
                 s.slides.slides[s.slides.active] = shape_ungroup(sl, s.slides.size.clone(), s.shape_sel.clone())
                 s.s_dirty = true
-                s.status = "Shapes ungrouped."
+                s.status = "形状已取消组合。"
             }
         }
         .ShapeAddTable => {
@@ -1328,7 +1328,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
                 let sl = s.slides.slides[s.slides.active].clone()
                 s.slides.slides[s.slides.active] = shape_add_table(sl, s.slides.size.clone(), 2, 3)
                 s.s_dirty = true
-                s.status = "Table inserted."
+                s.status = "表格已插入。"
             }
         }
         .ShapeAddPicture => {}
@@ -1344,7 +1344,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
             if s.slides.active < s.slides.slides.len() {
                 s_snapshot(mut s)
                 let sl = s.slides.slides[s.slides.active].clone()
-                let updated = shape_add_text(sl, s.slides.size.clone(), "New text box")
+                let updated = shape_add_text(sl, s.slides.size.clone(), "新文本框")
                 s.slides.slides[s.slides.active] = updated
                 s.s_dirty = true
             }
@@ -1476,9 +1476,9 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         .SlideViewMode(m) => { s.slide_view = m }
         .SlidePen(p) => { s.slide_pen = p; s.slide_draw = true }
         .SlideDrawToggle => { s.slide_draw = !s.slide_draw }
-        .SlideInkClear => { s.slide_draw = false; s.status = "Ink layer cleared." }
+        .SlideInkClear => { s.slide_draw = false; s.status = "墨迹层已清除。" }
         .SlideShowFromStart => { if s.slides.slides.len() > 0 { s.slides.active = 0 }; s.presenting = true; s.modal = "" }
-        .SlideClearRecording => { s.slide_recording = ""; s.status = "Recording cleared." }
+        .SlideClearRecording => { s.slide_recording = ""; s.status = "录制已清除。" }
         .SlideToggleNotes => { s.notes_open = !s.notes_open }
         .SlideHideToggle => {
             if s.slides.active < s.slides.slides.len() {
@@ -1513,7 +1513,7 @@ pub fn apply_ui_msg(mut s: State, move msg: Msg) {
         .SAddBodyLine => {
             if s.slides.active < s.slides.slides.len() {
                 s_snapshot(mut s)
-                s.slides.slides[s.slides.active].body.push("\nNew point")
+                s.slides.slides[s.slides.active].body.push("\n新要点")
             }
         }
         .SDeleteBodyLine(ix) => {
